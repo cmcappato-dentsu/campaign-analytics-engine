@@ -82,6 +82,43 @@ st.set_page_config(
 
 
 # --- SELECCIÓN DE PLATAFORMA Y UPLOAD EN SIDEBAR (colapsible nativo ☰) ---
+st.html("""
+    <style>
+    [data-testid="stSidebarContent"] {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+    [data-testid="stSidebarUserContent"] {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+        padding-bottom: 0;
+    }
+    [data-testid="stSidebarUserContent"] > div:has(.st-key-template_footer) {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+    }
+    [data-testid="stSidebarUserContent"] [data-testid="stVerticalBlock"]:has(
+        > [data-testid="stLayoutWrapper"] > .st-key-template_footer
+    ) {
+        flex: 1;
+        overflow-y: auto;
+    }
+    [data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(> .st-key-template_footer) {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        flex-shrink: 0;
+        margin-top: auto;
+        padding-block: 0.75rem;
+        border-top: 1px solid var(--st-border-color);
+        background: var(--st-secondary-background-color);
+    }
+    </style>
+""")
 with st.sidebar:
     sources = available_sources()
     source_id = st.selectbox(
@@ -127,6 +164,15 @@ with st.sidebar:
             "- En la pestaña **Insights** hay una tabla que resume: cuánto se viene obteniendo, cuánto se busca y cuánto falta (o sobra).\n\n"
             "💡 **Tip:** si una métrica no tiene objetivo, dejar en 0 y la app la ignora. "
             "Los números se pueden cambiar y todo se actualiza solo, sin recargar."
+        )
+
+    with st.container(key="template_footer"):
+        st.subheader("Plantilla de ejemplo")
+        st.download_button(
+            "⬇️ Descargar plantilla CSV",
+            data=build_template_csv(),
+            file_name="plantilla_miau_google_ads.csv",
+            mime="text/csv",
         )
 
 suffix = None
@@ -222,19 +268,6 @@ if uploaded_file is None:
     st.info(
         "💡 **Si algo no funciona**, la app indica el problema exacto antes de "
         "procesar: columna faltante, moneda sin cotización o archivo sin filas válidas."
-    )
-
-    st.divider()
-    st.subheader("⬇️ Plantilla de ejemplo")
-    st.write(
-        "Descargar la **plantilla CSV** con las columnas correctas y las dos filas "
-        "de encabezado, completarla con los datos y volver a cargarla."
-    )
-    st.download_button(
-        "⬇️ Descargar plantilla CSV",
-        data=build_template_csv(),
-        file_name="plantilla_miau_google_ads.csv",
-        mime="text/csv",
     )
 
     st.info("Cargar un archivo CSV o Excel para comenzar el análisis.")
