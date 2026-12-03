@@ -215,7 +215,7 @@ def load_report(
     if header_index is None or header_index >= len(rows):
         raise ValueError(
             "No se pudo identificar la fila de encabezados del reporte. "
-            "Compará los encabezados con la plantilla de Google Ads y volvé a cargar el archivo."
+            "Verificá que el archivo incluya las columnas de fecha y campaña."
         )
 
     df = _rows_to_frame(rows, header_index)
@@ -233,14 +233,8 @@ def load_report(
         column for column in REQUIRED_COLUMNS if column not in df.columns
     ]
     if missing_columns:
-        # El análisis también requiere la moneda para convertir la inversión a USD.
-        if "currency" not in df.columns:
-            missing_columns.append("currency")
-        fields = ["/".join(COLUMN_ALIASES[column]) for column in missing_columns]
         raise ValueError(
-            f"Faltan columnas obligatorias: {', '.join(fields)}. "
-            "Agregá esos campos en el Editor de informes de Google Ads y exportá de nuevo. "
-            "Si ya están en el archivo, usá uno de los encabezados indicados para cada "
-            "campo y volvé a cargarlo."
+            "El reporte no contiene las columnas obligatorias: "
+            + ", ".join(missing_columns)
         )
     return df

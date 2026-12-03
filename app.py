@@ -81,37 +81,22 @@ st.set_page_config(
 )
 
 
-st.title("Miau")
-
-st.caption("**M**arketing **I**ntelligence & **A**utomated **U**nderstanding")
-
-sources = available_sources()
-source_id = st.sidebar.selectbox(
-    "Plataforma",
-    options=list(sources),
-    format_func=lambda value: sources[value].label,
-)
-source = sources[source_id]
-
-st.subheader("Cómo cargar el reporte")
-st.markdown(
-    "1. Exportá el reporte desde el Editor de informes de Google Ads.\n"
-    "2. Revisá los encabezados con la plantilla. Si la usás para armar el archivo, "
-    "reemplazá la fila de ejemplo por tus datos.\n"
-    "3. Seleccioná el archivo CSV o Excel para iniciar el análisis."
-)
-st.download_button(
-    "Descargar plantilla",
-    data=build_template_csv(),
-    file_name="plantilla_miau_google_ads.csv",
-    mime="text/csv",
-)
-uploaded_file = st.file_uploader(
-    "Cargar un reporte",
-    type=[extension.lstrip(".") for extension in source.extensions],
-)
-
+# --- SELECCIÓN DE PLATAFORMA Y UPLOAD EN SIDEBAR (colapsible nativo ☰) ---
 with st.sidebar:
+    sources = available_sources()
+    source_id = st.selectbox(
+        "Plataforma",
+        options=list(sources),
+        format_func=lambda value: sources[value].label,
+    )
+    source = sources[source_id]
+
+    uploaded_file = st.file_uploader(
+        "Cargar un reporte",
+        type=[extension.lstrip(".") for extension in source.extensions],
+        help="El formato y las columnas se interpretan según la fuente seleccionada.",
+    )
+
     if uploaded_file is None:
         st.divider()
         st.caption("Los objetivos y opciones avanzadas se habilitan al cargar un archivo.")
@@ -148,6 +133,10 @@ suffix = None
 if uploaded_file is not None:
     suffix = "." + uploaded_file.name.rsplit(".", 1)[-1].lower()
 
+st.title("Miau")
+
+st.caption("**M**arketing **I**ntelligence & **A**utomated **U**nderstanding")
+
 if uploaded_file is None:
     st.write(
         "Motor de análisis automatizado de campañas que orienta y alinea al equipo de paid media."
@@ -158,7 +147,19 @@ if uploaded_file is None:
     )
 
     st.divider()
-    st.subheader("Estructura del archivo de ejemplo")
+    st.subheader("📤 Cómo subir el archivo")
+    st.markdown(
+        "**1. Seleccionar la plataforma** en el panel lateral izquierdo. "
+        "Actualmente está disponible **Google Ads**."
+    )
+    st.markdown(
+        "**2. Cargar el archivo** desde el botón de carga. Formatos aceptados: "
+        "`.csv`, `.xlsx` y `.xls`."
+    )
+    st.markdown(
+        "**3. Usar la descarga del Editor de Informes de Google Ads**, no la de "
+        "la pestaña Campañas. El archivo presenta la siguiente estructura:"
+    )
     st.markdown(
         "| Fila | Contenido |\n"
         "|---|---|\n"
@@ -205,6 +206,38 @@ if uploaded_file is None:
         "y las filas que comienzan con `Total:` se ignoran automáticamente."
     )
 
+    st.divider()
+    st.subheader("🧭 Cómo cargarlo, paso a paso")
+    st.markdown(
+        "1. Seleccionar la plataforma en el panel lateral izquierdo.\n"
+        "2. Cargar el reporte.\n"
+        "3. La app valida las columnas, elimina las filas de totales y convierte "
+        "los importes a USD.\n"
+        "4. Opcional: definir los **objetivos** de CTR, CPC, CPA y tasa de "
+        "conversión en el panel lateral.\n"
+        "5. Revisar los **KPIs** y las pestañas **Insights**, **Gráficos**, "
+        "**Por campaña** y **Detalle diario**. El **resumen ejecutivo con IA** "
+        "es opcional."
+    )
+    st.info(
+        "💡 **Si algo no funciona**, la app indica el problema exacto antes de "
+        "procesar: columna faltante, moneda sin cotización o archivo sin filas válidas."
+    )
+
+    st.divider()
+    st.subheader("⬇️ Plantilla de ejemplo")
+    st.write(
+        "Descargar la **plantilla CSV** con las columnas correctas y las dos filas "
+        "de encabezado, completarla con los datos y volver a cargarla."
+    )
+    st.download_button(
+        "⬇️ Descargar plantilla CSV",
+        data=build_template_csv(),
+        file_name="plantilla_miau_google_ads.csv",
+        mime="text/csv",
+    )
+
+    st.info("Cargar un archivo CSV o Excel para comenzar el análisis.")
     st.stop()
 
 try:
