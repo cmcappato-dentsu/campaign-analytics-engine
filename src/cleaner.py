@@ -3,35 +3,45 @@ import pandas as pd
 
 
 def remove_summary_rows(df):
+    """Elimina las filas de totales que agrega Google Ads al final del reporte.
+
+    La etiqueta ("Total: Cuenta", "Total: Búsqueda", "Total: Account", etc.)
+    puede aparecer en la columna de campaña o en la primera columna del
+    reporte (por ejemplo, Día), dejando la campaña vacía.
+    """
 
     df = df.copy()
 
-    if "campaign" in df.columns:
+    text_columns = [
+        column for column in df.columns
+        if not pd.api.types.is_numeric_dtype(df[column])
+    ]
+    if not text_columns:
+        return df
 
-        df = df[
-            ~df["campaign"]
+    is_summary = pd.Series(False, index=df.index)
+    for column in text_columns:
+        is_summary |= (
+            df[column]
             .astype("string")
-            .str.startswith(
-                "Total:",
-                na=False
-            )
-        ]
+            .str.strip()
+            .str.lower()
+            .str.startswith("total:", na=False)
+        )
 
-    return df
+    return df[~is_summary]
 
 
 def remove_invalid_campaigns(df):
 
     df = df.copy()
 
+    campaign = df["campaign"].astype("string").str.strip()
+
     df = df[
-        df["campaign"].notna() &
-        (
-            df["campaign"]
-            .astype("string")
-            .str.strip()
-            != "--"
-        )
+        campaign.notna() &
+        (campaign != "") &
+        (campaign != "--")
     ]
 
     return df

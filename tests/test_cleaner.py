@@ -1,7 +1,12 @@
 import pandas as pd
 import pytest
 
-from src.cleaner import clean_dates, clean_numeric_columns, derive_impression_share
+from src.cleaner import (
+    clean_dates,
+    clean_numeric_columns,
+    clean_report,
+    derive_impression_share,
+)
 
 
 def test_iso_dates_are_not_parsed_as_day_first():
@@ -50,3 +55,39 @@ def test_impression_share_is_derived_from_lost_shares():
     result = derive_impression_share(df)
 
     assert result.loc[0, "impression_share"] == pytest.approx(0.70)
+
+
+def test_summary_rows_with_label_outside_campaign_are_removed():
+    df = pd.DataFrame({
+        "date": ["2026-01-01", "Total: Cuenta", "Total: Búsqueda", "Total: Account"],
+        "campaign": ["Campaign A", "", None, " "],
+        "spend": ["200", "200", "200", "200"],
+    })
+
+    result = clean_report(df)
+
+    assert result["campaign"].tolist() == ["Campaign A"]
+
+
+def test_summary_rows_with_label_in_campaign_are_removed():
+    df = pd.DataFrame({
+        "date": ["2026-01-01", "2026-01-01"],
+        "campaign": ["Campaign A", "Total: campañas"],
+        "spend": ["200", "200"],
+    })
+
+    result = clean_report(df)
+
+    assert result["campaign"].tolist() == ["Campaign A"]
+
+
+def test_blank_campaign_names_are_removed():
+    df = pd.DataFrame({
+        "date": ["2026-01-01", "2026-01-01", "2026-01-01"],
+        "campaign": ["Campaign A", "", "   "],
+        "spend": ["200", "100", "50"],
+    })
+
+    result = clean_report(df)
+
+    assert result["campaign"].tolist() == ["Campaign A"]
