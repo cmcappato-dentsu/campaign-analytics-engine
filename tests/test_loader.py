@@ -154,3 +154,28 @@ def test_loader_reports_when_header_cannot_be_found(tmp_path):
         assert "encabezados" in str(error)
     else:
         raise AssertionError("Se esperaba un ValueError por encabezados ausentes")
+
+
+def test_loader_reads_xlsx_report_with_title_rows(tmp_path):
+    report = tmp_path / "google_ads.xlsx"
+    pd.DataFrame([
+        ["Informe de campañas", None, None, None, None, None],
+        ["1 de enero de 2026 - 31 de enero de 2026", None, None, None, None, None],
+        ["Día", "Campaña", "Impr.", "Clics", "Conversiones", "Costo"],
+        ["2026-01-01", "Campaign A", 1000, 100, 5, 200],
+    ]).to_excel(report, header=False, index=False)
+
+    result = load_report(str(report), source="google_ads")
+
+    assert len(result) == 1
+    assert result.loc[0, "campaign"] == "Campaign A"
+    for column in ["date", "clicks", "impressions", "conversions", "spend"]:
+        assert column in result.columns
+
+
+def test_excel_engines_for_supported_extensions_are_installed():
+    import importlib
+
+    # pandas necesita openpyxl para .xlsx y xlrd para .xls.
+    for module in ["openpyxl", "xlrd"]:
+        importlib.import_module(module)
