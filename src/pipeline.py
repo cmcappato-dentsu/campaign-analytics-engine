@@ -19,6 +19,11 @@ def run_ingestion_pipeline(
 
     # 1. Cargar
     df = load_report(file_path, source=source)
+    if "currency" not in df.columns:
+        raise ValueError(
+            "Falta la columna obligatoria Código de moneda (Currency code). "
+            "Agregala al reporte con la moneda de cada fila y volvé a cargar el archivo."
+        )
 
     # 2. Limpiar
     df = clean_report(df)
