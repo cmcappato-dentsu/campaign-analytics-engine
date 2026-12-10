@@ -138,7 +138,6 @@ export default function App() {
         outlierFindings,
         pareto,
         scored,
-        'USD',
       )
 
       setAnalysis({

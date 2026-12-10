@@ -55,7 +55,6 @@ export function buildInsights(
   outlierFindings: OutlierFinding[],
   pareto: ParetoAnalysis,
   scoredFindings: ScoredFinding[],
-  currency: string,
 ): CampaignInsight[] {
   const eligibleSet = new Set(eligibleCampaigns)
   const totalSpend = daily.reduce((sum, row) => sum + (num(row, 'spend_usd') ?? 0), 0)
@@ -167,9 +166,6 @@ export function buildInsights(
   }
   networkZeroConversion.sort((a, b) => b.spend - a.spend)
 
-  const spendNoResultsNames = new Set(spendNoResults.map((f) => f.campaign))
-  const hasInsufficientVolume = eligibility.some((row) => row.eligibility_status === 'insufficient_volume')
-
   const wasteStatus: InsightStatus = (() => {
     if (
       displayFindings.length > 0 ||
@@ -178,7 +174,7 @@ export function buildInsights(
     ) {
       return 'critical'
     }
-    if (cpaInefficient.length > 0 || hasInsufficientVolume) return 'warning'
+    if (cpaInefficient.length > 0 || eligibility.some((row) => row.eligibility_status === 'insufficient_volume')) return 'warning'
     return 'ok'
   })()
 

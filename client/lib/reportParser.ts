@@ -1,5 +1,7 @@
-export type CellValue = string | number | null
+export type CellValue = string | number | Date | null
 export type Row = Record<string, CellValue>
+
+import * as XLSX from 'xlsx'
 
 export interface ParseResult {
   header: string[]
@@ -64,22 +66,32 @@ export function parseReportToGrid(buffer: ArrayBuffer, fileName: string): CellVa
     header: 1,
     raw: true,
     defval: null,
-  })
-  return grid.map((row) => row.map((cell) => (cell == null ? null : cell)))
+  }) as unknown as CellValue[][]
+  return grid.map((row: CellValue[]) =>
+    row.map((cell) => (cell instanceof Date ? cell.getTime() : cell) as CellValue),
+  )
 }
 
 export function rewrapSingleFieldRows(grid: CellValue[][]): CellValue[][] {
-  let rows = grid
+  let rows: CellValue[][] = grid
   for (let iteration = 0; iteration < 5; iteration++) {
     const hasSingleFieldWithCommas = rows.some(
       (row) => row.length === 1 && typeof row[0] === 'string' && row[0].includes(','),
     )
     if (!hasSingleFieldWithCommas) break
-    rows = rows.map((row) =>
-      row.length === 1 && typeof row[0] === 'string' && row[0].includes(',')
-        ? parseDelimited(row[0], ',')
-        : row,
-    )
+    const remapped: CellValue[][] = []
+    for (const row of rows) {
+      if (
+        row.length === 1 &&
+        typeof row[0] === 'string' &&
+        row[0].includes(',')
+      ) {
+        remapped.push(...parseDelimited(row[0], ','))
+      } else {
+        remapped.push(row)
+      }
+    }
+    rows = remapped
   }
   return rows
 }

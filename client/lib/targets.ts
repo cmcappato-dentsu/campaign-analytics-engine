@@ -1,5 +1,5 @@
-import type { Row } from './lib/reportParser'
-import { calculateDerivedMetrics, type DailyPerformancePoint } from './lib/metrics'
+import type { Row } from './reportParser'
+import { calculateDerivedMetrics, type DailyPerformancePoint } from './metrics'
 
 export interface Targets {
   ctr: number | null

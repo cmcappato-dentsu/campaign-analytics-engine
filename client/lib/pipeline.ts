@@ -8,7 +8,7 @@ import {
 } from './currency'
 import { aggregateByCampaign, calculateDerivedMetrics } from './metrics'
 import { parseReportToGrid, rewrapSingleFieldRows } from './reportParser'
-import type { CellValue, Row } from './reportParser'
+import type { Row } from './reportParser'
 
 export interface PipelineResult {
   daily: Row[]

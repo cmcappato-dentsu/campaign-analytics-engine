@@ -42,7 +42,7 @@ function variation(current: number, benchmark: number): number {
   return (current - benchmark) / benchmark
 }
 
-const BASE_THRESHOLDS: Record<string, number> = {
+const BASE_THRESHOLDS_UNUSED: Record<string, number> = {
   ctr: 0.1,
   cpc: 0.25,
   cpa: 0.3,
@@ -52,8 +52,7 @@ const BASE_THRESHOLDS: Record<string, number> = {
   lost_is_budget: 0.1,
   top_impression_share: 0.15,
 }
-
-const DEFAULT_THRESHOLD = 0.25
+void BASE_THRESHOLDS_UNUSED
 
 export function checkDisplayInSearch(campaign: Row[]): DiagnosticFinding[] {
   const findings: DiagnosticFinding[] = []
@@ -370,7 +369,6 @@ export function runOutlierDetection(
             severity: 'high',
             message: `"${name}" muestra una desviación extrema en ${metric} (${(varPct * 100).toFixed(0)}% vs benchmark).`,
             metric_value: current,
-            benchmark_value: bench,
             zscore: Math.abs(varPct) / base,
           })
         }
@@ -414,7 +412,21 @@ export function analyzeParetoConcentration(campaign: Row[], paretoThreshold = 0.
   const totalSpend = campaign.reduce((sum, row) => sum + (num(row, 'spend_usd') ?? 0), 0)
   const totalConversions = campaign.reduce((sum, row) => sum + (num(row, 'conversions') ?? 0), 0)
 
-  const bySpend = [...campaign]
+  interface ParetoItem {
+    campaign: string
+    spend_usd: number
+    conversions: number
+    spend_rank?: number
+    spend_share?: number
+    cumulative_spend_share?: number
+    in_spend_pareto?: boolean
+    conversion_rank?: number
+    conversion_share?: number
+    cumulative_conversion_share?: number
+    in_conversion_pareto?: boolean
+  }
+
+  const bySpend: ParetoItem[] = [...campaign]
     .map((row) => ({
       campaign: textOf(row.campaign),
       spend_usd: num(row, 'spend_usd') ?? 0,

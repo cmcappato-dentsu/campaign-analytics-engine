@@ -1,15 +1,6 @@
-import type { Row } from './reportParser'
+import type { CellValue, Row } from './reportParser'
 
 export type Num = number | null
-
-export interface DerivedRow extends Row {
-  ctr?: Num
-  cpc?: Num
-  cpm?: Num
-  conversion_rate?: Num
-  cpa?: Num
-  roas?: Num
-}
 
 function spendColumn(row: Row): string {
   return 'spend_usd' in row ? 'spend_usd' : 'spend'
@@ -35,7 +26,7 @@ export function calculateDerivedMetrics<T extends Row>(rows: T[]): T[] {
     const valueColumn_ = valueColumn(row)
     const convValue = valueColumn_ ? num(row, valueColumn_) : null
 
-    const derived = row as DerivedRow
+    const derived = row as Record<string, CellValue>
     derived.ctr = impressions && impressions > 0 && clicks != null ? clicks / impressions : null
     derived.cpc = clicks && clicks > 0 && spend != null ? spend / clicks : null
     derived.cpm = impressions && impressions > 0 && spend != null ? (spend / impressions) * 1000 : null

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import type { CampaignInsight, InsightStatus } from '../lib/reporting'
 import type { EligibilityRow, EligibilitySummary } from '../lib/eligibility'
 import type { TargetComparisonRow } from '../lib/targets'
-import { INEFFICIENCY_TABLE_LIMIT } from '../lib/reporting'
+import { INEFFICIENCY_TABLE_LIMIT, formatReportMarkdown } from '../lib/reporting'
+import { downloadTextFile } from '../lib/download'
 import { formatCurrency, formatInteger } from '../lib/presentation'
 
 const STATUS_META: Record<InsightStatus, { icon: string; label: string; color: string; background: string }> = {
@@ -255,5 +256,3 @@ function EligibilityTable({ rows }: { rows: EligibilityRow[] }) {
     </div>
   )
 }
-
-import { formatReportMarkdown } from '../lib/reporting'

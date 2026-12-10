@@ -1,6 +1,5 @@
 import { textOf } from './cleaner'
 import type { Row } from './reportParser'
-import type { Num } from './metrics'
 
 export interface EligibilityRow {
   campaign: string
