@@ -4,6 +4,7 @@ import os
 import pandas as pd
 from tempfile import NamedTemporaryFile
 from dotenv import load_dotenv
+from streamlit_shadcn_ui import badge, metric_card
 
 # Cargar variables de entorno desde .env
 load_dotenv()
@@ -386,22 +387,6 @@ st.caption(
     "las cotizaciones se consultan en cada análisis."
 )
 
-def _kpi_card(label: str, value: str, emoji: str = "") -> str:
-    return f"""
-    <div style="
-        background-color: #ffffff;
-        border: 1px solid #f1f3f5;
-        border-left: 3px solid #a5d8ff;
-        border-radius: 8px;
-        padding: 12px 14px;
-        margin-bottom: 8px;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-    ">
-        <div style="font-size: 0.8rem; color: #adb5bd; text-transform: uppercase; letter-spacing: 0.5px;">{emoji} {label}</div>
-        <div style="font-size: 1.6rem; font-weight: 600; color: #495057;">{value}</div>
-    </div>
-    """
-
 kpi_columns = st.columns(5)
 kpi_data = [
     ("Inversión", format_currency(total_spend), "💰"),
@@ -411,7 +396,12 @@ kpi_data = [
     ("CPA", format_currency(cpa), "🎯"),
 ]
 for column, (label, value, emoji) in zip(kpi_columns, kpi_data):
-    column.markdown(_kpi_card(label, value, emoji), unsafe_allow_html=True)
+    with column:
+        metric_card(
+            label=f"{emoji} {label}",
+            value=value,
+            key=f"kpi-{label.lower()}",
+        )
 
 # --- TABS ---
 tab_insights, tab_charts, tab_campaigns, tab_daily = st.tabs(
@@ -569,18 +559,25 @@ with tab_insights:
 
     # Renderizar insights (7 preguntas) como tarjetas con título amigable
     st.markdown("### 📌 Detalle pregunta por pregunta")
+    status_badge_variant = {
+        "critical": "destructive",
+        "warning": "secondary",
+        "ok": "default",
+        "info": "outline",
+    }
     for insight in insights:
-        icon, label, color, _background = status_meta.get(
+        icon, label, _color, _background = status_meta.get(
             insight.status, status_meta["info"]
         )
         card_title = insight.title or insight.question
         anchor = f"insight-{insight.question_number}"
         st.markdown(f'<div id="{anchor}"></div>', unsafe_allow_html=True)
         with st.container(border=True):
-            st.markdown(
-                f"**{icon} {insight.question_number}. {card_title}** "
-                f"<span style='color:{color}; font-size:0.8rem; font-weight:600;'>· {label}</span>",
-                unsafe_allow_html=True,
+            st.markdown(f"**{insight.question_number}. {card_title}**")
+            badge(
+                f"{icon} {label}",
+                variant=status_badge_variant.get(insight.status, "outline"),
+                key=f"insight-badge-{insight.question_number}",
             )
             st.markdown(insight.answer)
             if insight.question_number == 3:
