@@ -170,7 +170,7 @@ class _NullClient(BaseLLMClient):
         return None
 
 
-SYSTEM_PROMPT = """Sos un analista senior de Paid Media (Google Ads).
+SYSTEM_PROMPT = """Sos un analista senior de Paid Media (Google Search).
 Generás un RESUMEN EJECUTIVO del análisis semanal de campañas de Búsqueda.
 Estructura obligatoria (máx 350 palabras), siguiendo el razonamiento del analista:
 

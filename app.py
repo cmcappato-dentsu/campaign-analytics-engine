@@ -64,10 +64,10 @@ TEMPLATE_EXAMPLE = [
 
 
 def build_template_csv() -> bytes:
-    """Genera una plantilla CSV compatible con el adaptador de Google Ads."""
+    """Genera una plantilla CSV compatible con el adaptador de Google Search."""
 
     lines = [
-        "Plantilla Miau - Google Ads",
+        "Plantilla Miau - Google Search",
         "Rango de fechas",
         ",".join(TEMPLATE_HEADERS),
         ",".join(TEMPLATE_EXAMPLE),
@@ -171,7 +171,7 @@ with st.sidebar:
         st.download_button(
             "⬇️ Descargar plantilla CSV",
             data=build_template_csv(),
-            file_name="plantilla_miau_google_ads.csv",
+            file_name="plantilla_miau_google_search.csv",
             mime="text/csv",
         )
 
@@ -196,14 +196,14 @@ if uploaded_file is None:
     st.subheader("📤 Cómo subir el archivo")
     st.markdown(
         "**1. Seleccionar la plataforma** en el panel lateral izquierdo. "
-        "Actualmente está disponible **Google Ads**."
+        "Actualmente está disponible **Google Search**."
     )
     st.markdown(
         "**2. Cargar el archivo** desde el botón de carga. Formatos aceptados: "
         "`.csv`, `.xlsx` y `.xls`."
     )
     st.markdown(
-        "**3. Usar la descarga del Editor de Informes de Google Ads**, no la de "
+        "**3. Usar la descarga del Editor de Informes de Google Search**, no la de "
         "la pestaña Campañas. El archivo presenta la siguiente estructura:"
     )
     st.markdown(
