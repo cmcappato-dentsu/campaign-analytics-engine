@@ -224,7 +224,7 @@ with st.sidebar:
         st.divider()
         st.subheader("Objetivos de performance")
         st.caption(
-            "✍️ Registrar aquí las metas definidas por el supervisor o acordadas "
+            "Registrar aquí las metas definidas por el supervisor o acordadas "
             "con el cliente. La app las usa para avisar cuando algo se sale del "
             "plan. Los valores precargados son **un ejemplo básico**: conviene "
             "editarlos con las metas reales. Si una métrica no tiene objetivo, dejar en 0."
@@ -241,18 +241,18 @@ with st.sidebar:
         }
 
         st.info(
-            "ℹ️ **¿Para qué sirve esto?**\n\n"
+            "**¿Para qué sirve esto?**\n\n"
             "- Los objetivos cargados son el **norte**: la app compara lo real contra lo propuesto.\n"
             "- Si el CPC o el CPA superan el objetivo, se genera una alerta. Si el CTR o la tasa de conversión caen, también.\n"
             "- En la pestaña **Insights** hay una tabla que resume: cuánto se viene obteniendo, cuánto se busca y cuánto falta (o sobra).\n\n"
-            "💡 **Tip:** si una métrica no tiene objetivo, dejar en 0 y la app la ignora. "
+            "**Tip:** si una métrica no tiene objetivo, dejar en 0 y la app la ignora. "
             "Los números se pueden cambiar y todo se actualiza solo, sin recargar."
         )
 
     with st.container(key="template_footer"):
         st.subheader("Plantilla de ejemplo")
         st.download_button(
-            "⬇️ Descargar plantilla CSV",
+            "Descargar plantilla CSV",
             data=build_template_csv(),
             file_name="plantilla_miau_google_ads.csv",
             mime="text/csv",
@@ -271,8 +271,8 @@ if uploaded_file is None:
         "Motor de análisis automatizado de campañas que orienta y alinea al equipo de paid media."
     )
     st.info(
-        "👋 **¿Qué ofrece Miau?** A partir del reporte de campañas, la app muestra de un vistazo: KPIs generales, performance por campaña, evolución diaria, gráficos de inversión y eficiencia, y alertas automáticas contra los objetivos definidos.\n\n"
-        "🧭 **¿Para qué sirve?** Miau es una **guía**: orienta, prioriza los hallazgos y alinea al equipo sobre dónde poner el foco. No reemplaza el criterio del analista: las decisiones finales y la implementación en las plataformas quedan en manos del equipo."
+        "**¿Qué ofrece Miau?** A partir del reporte de campañas, la app muestra de un vistazo: KPIs generales, performance por campaña, evolución diaria, gráficos de inversión y eficiencia, y alertas automáticas contra los objetivos definidos.\n\n"
+        "**¿Para qué sirve?** Miau es una **guía**: orienta, prioriza los hallazgos y alinea al equipo sobre dónde poner el foco. No reemplaza el criterio del analista: las decisiones finales y la implementación en las plataformas quedan en manos del equipo."
     )
 
     st.divider()
@@ -349,7 +349,7 @@ if uploaded_file is None:
         "es opcional."
     )
     st.info(
-        "💡 **Si algo no funciona**, la app indica el problema exacto antes de "
+        "**Si algo no funciona**, la app indica el problema exacto antes de "
         "procesar: columna faltante, moneda sin cotización o archivo sin filas válidas."
     )
 
@@ -388,12 +388,12 @@ if use_llm:
     
     if secrets_key:
         api_key = secrets_key
-        st.success("✅ API key configurada (Secrets)")
+        st.success("API key configurada (Secrets)")
     elif env_key:
         api_key = env_key
-        st.success("✅ API key configurada (.env)")
+        st.success("API key configurada (.env)")
     else:
-        st.error("❌ Falta GROQ_API_KEY. Agregala a .env local o Secrets en producción.")
+        st.error("Falta GROQ_API_KEY. Agregala a .env local o Secrets en producción.")
         use_llm = False
 
 st.divider()
@@ -492,10 +492,10 @@ tab_insights, tab_charts, tab_campaigns, tab_daily = st.tabs(
 
 with tab_insights:
     status_meta = {
-        "critical": ("🔴", "Acción urgente", "#e03131", "#fff5f5"),
-        "warning": ("🟡", "Para revisar", "#f08c00", "#fff9db"),
-        "ok": ("🟢", "En orden", "#2f9e44", "#ebfbee"),
-        "info": ("🔵", "Informativo", "#1c7ed6", "#e7f5ff"),
+        "critical": ("", "Acción urgente", "#e03131", "#fff5f5"),
+        "warning": ("", "Para revisar", "#f08c00", "#fff9db"),
+        "ok": ("", "En orden", "#2f9e44", "#ebfbee"),
+        "info": ("", "Informativo", "#1c7ed6", "#e7f5ff"),
     }
 
     def _insight_card(insight):
@@ -523,7 +523,7 @@ with tab_insights:
                 {card_title}
             </div>
             <div style="font-size: 0.72rem; color: {color}; font-weight: 600;">
-                {icon} {label}
+                {label}
             </div>
         </div>
         </a>
@@ -607,11 +607,11 @@ with tab_insights:
             if deviation is None:
                 estado = "—"
             elif abs(deviation) <= 0.10:
-                estado = "🟢 En objetivo"
+                estado = "En objetivo"
             elif (metric in lower_is_better and deviation < 0) or (metric not in lower_is_better and deviation > 0):
-                estado = "🟢 Mejor que objetivo"
+                estado = "Mejor que objetivo"
             else:
-                estado = "🔴 Fuera de objetivo"
+                estado = "Fuera de objetivo"
             rows.append({
                 "Métrica": labels[metric],
                 "Real": f"{actual:.2%}" if is_rate and actual is not None else (f"{actual:,.2f}" if actual is not None else "—"),
@@ -622,8 +622,8 @@ with tab_insights:
         comparison = pd.DataFrame(rows)
         st.markdown("### Objetivos vs performance")
         st.caption(
-            "Compara lo real contra tus metas. 🟢 = en objetivo o mejor; "
-            "🔴 = te alejaste y conviene revisarlo."
+            "Compara lo real contra tus metas: \"en objetivo o mejor\" significa que la meta se cumple; "
+            "\"fuera de objetivo\" significa que conviene revisarlo."
         )
         st.dataframe(comparison, use_container_width=True, hide_index=True)
 
@@ -632,7 +632,7 @@ with tab_insights:
     st.markdown("### Resumen de un vistazo")
     st.caption(
         "Semáforo de las 7 preguntas. Hacé clic en cualquier tarjeta para ir al detalle. "
-        "Empezá por los bloques en 🔴 y 🟡: son los que necesitan decisión."
+        "Empezá por los bloques de Acción urgente y Para revisar: son los que necesitan decisión."
     )
     summary_columns = st.columns(3)
     for index, insight in enumerate(summary_insights):
@@ -657,7 +657,7 @@ with tab_insights:
         with st.container(border=True):
             st.markdown(f"**{insight.question_number}. {card_title}**")
             badge(
-                f"{icon} {label}",
+                label,
                 variant=status_badge_variant.get(insight.status, "outline"),
                 key=f"insight-badge-{insight.question_number}",
             )
@@ -668,7 +668,7 @@ with tab_insights:
     # Botón descargar reporte completo (Markdown)
     markdown_report = format_report_markdown(insights)
     st.download_button(
-        "📄 Descargar reporte completo (Markdown)",
+        "Descargar reporte completo (Markdown)",
         markdown_report.encode("utf-8"),
         file_name="reporte_miau.md",
         mime="text/markdown",
