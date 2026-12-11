@@ -82,6 +82,55 @@ st.set_page_config(
 )
 
 
+# --- TEMA DE GRÁFICOS (Altair) ---
+MIAU_FONT = "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
+MIAU_PALETTE = ["#18181b", "#2563eb", "#0ea5e9", "#71717a", "#a1a1aa", "#334155"]
+
+
+def _miau_altair_theme():
+    return {
+        "config": {
+            "background": "transparent",
+            "font": MIAU_FONT,
+            "view": {"stroke": None},
+            "title": {
+                "font": MIAU_FONT,
+                "fontSize": 14,
+                "fontWeight": 600,
+                "color": "#18181b",
+                "anchor": "start",
+            },
+            "axis": {
+                "labelFont": MIAU_FONT,
+                "titleFont": MIAU_FONT,
+                "labelColor": "#71717a",
+                "titleColor": "#52525b",
+                "titleFontWeight": 500,
+                "labelFontSize": 12,
+                "titleFontSize": 12,
+                "gridColor": "#e4e4e7",
+                "domainColor": "#d4d4d8",
+                "tickColor": "#d4d4d8",
+            },
+            "legend": {
+                "labelFont": MIAU_FONT,
+                "titleFont": MIAU_FONT,
+                "labelColor": "#52525b",
+                "titleColor": "#52525b",
+            },
+            "range": {"category": MIAU_PALETTE},
+            "line": {"color": "#18181b", "strokeWidth": 2},
+            "point": {"color": "#18181b", "filled": True},
+            "bar": {"color": "#18181b", "cornerRadiusEnd": 3},
+            "circle": {"color": "#2563eb"},
+        }
+    }
+
+
+alt.themes.register("miau", _miau_altair_theme)
+alt.themes.enable("miau")
+
+
 # --- SELECCIÓN DE PLATAFORMA Y UPLOAD EN SIDEBAR (colapsible nativo ☰) ---
 st.html("""
     <style>
@@ -111,13 +160,46 @@ st.html("""
     [data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(> .st-key-template_footer) {
         position: sticky;
         bottom: 0;
-        z-index: 1;
+        z-index: 10;
         flex-shrink: 0;
         margin-top: auto;
         padding-block: 0.75rem;
-        border-top: 1px solid var(--st-border-color);
-        background: var(--st-secondary-background-color);
+        border-top: 1px solid #e4e4e7;
+        background: #fafafa;
+        isolation: isolate;
     }
+    /* Chrome de Streamlit: barra superior, menú y decoración */
+    [data-testid="stHeader"] { background: transparent; }
+    [data-testid="stToolbar"],
+    [data-testid="stAppDeployButton"],
+    [data-testid="stDecoration"],
+    [data-testid="stStatusWidget"] { display: none !important; }
+
+    /* Tipografía y jerarquía */
+    .stApp { font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #18181b; }
+    .block-container { padding-top: 2.5rem; }
+    h1 { font-size: 2.25rem !important; font-weight: 700 !important; letter-spacing: -0.02em; }
+    h2 { font-size: 1.5rem !important; font-weight: 650 !important; letter-spacing: -0.01em; margin-top: 1.25rem !important; }
+    h3 { font-size: 1.1rem !important; font-weight: 600 !important; letter-spacing: -0.005em; }
+    [data-testid="stCaptionContainer"] { color: #71717a; }
+    hr { border-color: #e4e4e7 !important; }
+
+    /* Pestañas: subrayado fino en vez de la barra de Streamlit */
+    [data-baseweb="tab-list"] { gap: 4px; border-bottom: 1px solid #e4e4e7; }
+    button[data-baseweb="tab"] { font-weight: 500; color: #71717a; padding: 0.5rem 0.9rem; }
+    button[data-baseweb="tab"][aria-selected="true"] { color: #18181b; font-weight: 600; }
+    [data-baseweb="tab-highlight"] { background-color: #18181b !important; height: 2px !important; }
+
+    /* Tarjetas, alertas, expanders, tablas y botones */
+    [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) {
+        border-radius: 12px;
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+    }
+    [data-testid="stAlert"] { border-radius: 10px; border: 1px solid #e4e4e7; }
+    [data-testid="stExpander"] { border: 1px solid #e4e4e7; border-radius: 10px; box-shadow: none; }
+    [data-testid="stExpander"] summary p { font-weight: 600; }
+    [data-testid="stDataFrame"] { border: 1px solid #e4e4e7; border-radius: 10px; overflow: hidden; }
+    [data-testid="stBaseButton-secondary"] { border-radius: 8px; border-color: #d4d4d8; }
     </style>
 """)
 with st.sidebar:
@@ -140,7 +222,7 @@ with st.sidebar:
         st.caption("Los objetivos y opciones avanzadas se habilitan al cargar un archivo.")
     else:
         st.divider()
-        st.subheader("🎯 Objetivos de performance")
+        st.subheader("Objetivos de performance")
         st.caption(
             "✍️ Registrar aquí las metas definidas por el supervisor o acordadas "
             "con el cliente. La app las usa para avisar cuando algo se sale del "
@@ -194,7 +276,7 @@ if uploaded_file is None:
     )
 
     st.divider()
-    st.subheader("📤 Cómo subir el archivo")
+    st.subheader("Cómo subir el archivo")
     st.markdown(
         "**1. Seleccionar la plataforma** en el panel lateral izquierdo. "
         "Actualmente está disponible **Google Ads**."
@@ -217,7 +299,7 @@ if uploaded_file is None:
     )
 
     st.divider()
-    st.subheader("📦 Qué datos contiene el reporte")
+    st.subheader("Qué datos contiene el reporte")
     st.markdown(
         "El reporte se compone de columnas obligatorias y opcionales. "
         "Los encabezados se aceptan en español o inglés."
@@ -254,7 +336,7 @@ if uploaded_file is None:
     )
 
     st.divider()
-    st.subheader("🧭 Cómo cargarlo, paso a paso")
+    st.subheader("Cómo cargarlo, paso a paso")
     st.markdown(
         "1. Seleccionar la plataforma en el panel lateral izquierdo.\n"
         "2. Cargar el reporte.\n"
@@ -288,7 +370,7 @@ finally:
         os.unlink(temporary_path)
 
 # 🤖 Resumen Ejecutivo con IA (después de carga, antes de KPIs)
-st.subheader("🤖 Resumen Ejecutivo con IA")
+st.subheader("Resumen ejecutivo con IA")
 use_llm = st.checkbox(
     "Generar resumen ejecutivo con IA (Groq)",
     value=False,
@@ -389,23 +471,23 @@ st.caption(
 
 kpi_columns = st.columns(5)
 kpi_data = [
-    ("Inversión", format_currency(total_spend), "💰"),
-    ("Impresiones", format_integer(total_impressions), "👁️"),
-    ("Clics", format_integer(total_clicks), "👆"),
-    ("CTR", format_percentage(ctr), "📈"),
-    ("CPA", format_currency(cpa), "🎯"),
+    ("Inversión", format_currency(total_spend)),
+    ("Impresiones", format_integer(total_impressions)),
+    ("Clics", format_integer(total_clicks)),
+    ("CTR", format_percentage(ctr)),
+    ("CPA", format_currency(cpa)),
 ]
-for column, (label, value, emoji) in zip(kpi_columns, kpi_data):
+for column, (label, value) in zip(kpi_columns, kpi_data):
     with column:
         metric_card(
-            label=f"{emoji} {label}",
+            label=label,
             value=value,
             key=f"kpi-{label.lower()}",
         )
 
 # --- TABS ---
 tab_insights, tab_charts, tab_campaigns, tab_daily = st.tabs(
-    ["🎯 Insights", "📊 Gráficos", "📋 Por campaña", "📅 Detalle diario"]
+    ["Insights", "Gráficos", "Por campaña", "Detalle diario"]
 )
 
 with tab_insights:
@@ -478,19 +560,19 @@ with tab_insights:
                 hide_index=True,
             )
 
-    st.markdown("## 🎯 Lectura rápida de la cuenta")
+    st.markdown("## Lectura rápida de la cuenta")
     st.caption(
         "Cada bloque responde una pregunta clave y te marca de un vistazo si hay que actuar."
     )
 
     # Resumen de elegibilidad (primero, contexto de qué campañas entran al análisis)
     elig_summary = get_eligibility_summary(eligibility_df)
-    with st.expander("📋 Elegibilidad de campañas para análisis", expanded=False):
+    with st.expander("Elegibilidad de campañas para análisis", expanded=False):
         col1, col2, col3, col4 = st.columns(4)
         col1.metric("Total campañas", elig_summary["total_campaigns"])
-        col2.metric("✅ Elegibles", elig_summary["eligible"])
-        col3.metric("🟡 Volumen insuficiente", elig_summary["insufficient_volume"])
-        col4.metric("🔴 Gasto sin resultados", elig_summary["spend_no_results"])
+        col2.metric("Elegibles", elig_summary["eligible"])
+        col3.metric("Volumen insuficiente", elig_summary["insufficient_volume"])
+        col4.metric("Gasto sin resultados", elig_summary["spend_no_results"])
 
         st.dataframe(
             eligibility_df[["campaign", "eligibility_status", "eligibility_reason", "is_eligible"]],
@@ -538,7 +620,7 @@ with tab_insights:
                 "Estado": estado,
             })
         comparison = pd.DataFrame(rows)
-        st.markdown("### 🎯 Objetivos vs performance")
+        st.markdown("### Objetivos vs performance")
         st.caption(
             "Compara lo real contra tus metas. 🟢 = en objetivo o mejor; "
             "🔴 = te alejaste y conviene revisarlo."
@@ -547,7 +629,7 @@ with tab_insights:
 
     summary_insights = [i for i in insights if i.question_number > 0]
 
-    st.markdown("### 🔎 Resumen de un vistazo")
+    st.markdown("### Resumen de un vistazo")
     st.caption(
         "Semáforo de las 7 preguntas. Hacé clic en cualquier tarjeta para ir al detalle. "
         "Empezá por los bloques en 🔴 y 🟡: son los que necesitan decisión."
@@ -558,7 +640,7 @@ with tab_insights:
             st.markdown(_insight_card(insight), unsafe_allow_html=True)
 
     # Renderizar insights (7 preguntas) como tarjetas con título amigable
-    st.markdown("### 📌 Detalle pregunta por pregunta")
+    st.markdown("### Detalle pregunta por pregunta")
     status_badge_variant = {
         "critical": "destructive",
         "warning": "secondary",
