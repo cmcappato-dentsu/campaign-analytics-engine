@@ -6,5 +6,6 @@ openpyxl==3.1.5
 xlrd==2.0.2
 requests==2.34.2
 streamlit==1.64.0
+streamlit-shadcn-ui==1.6.0
 groq==0.13.0
 pytest==9.1.1
