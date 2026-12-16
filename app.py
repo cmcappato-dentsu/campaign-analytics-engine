@@ -202,6 +202,47 @@ st.html("""
     [data-testid="stExpander"] summary p { font-weight: 600; }
     [data-testid="stDataFrame"] { border: 1px solid #e4e4e7; border-radius: 10px; overflow: hidden; }
     [data-testid="stBaseButton-secondary"] { border-radius: 8px; border-color: #d4d4d8; }
+
+    /* Look de tarjetas: fondo tenue, paneles blancos con borde y sombra suave */
+    .stApp { background: #f8fafc; }
+    [data-testid="stSidebar"] { background: #ffffff; border-right: 1px solid #e4e4e7; }
+    [data-testid="stFileUploader"] section {
+        background: #ffffff;
+        border: 1px dashed #d4d4d8;
+        border-radius: 12px;
+    }
+    [data-testid="stFileUploader"] section:hover { border-color: #a1a1aa; }
+
+    /* Alertas sobrias: fondo blanco y acento de color en el borde izquierdo */
+    [data-testid="stAlertContainer"] {
+        background: #ffffff;
+        border: 1px solid #e4e4e7;
+        border-left: 4px solid #71717a;
+        border-radius: 12px;
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+    }
+    [data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) { border-left-color: #dc2626; }
+    [data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) { border-left-color: #16a34a; }
+    [data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) { border-left-color: #f59e0b; }
+    [data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]) { border-left-color: #a1a1aa; }
+    [data-testid="stAlertContainer"] p { color: #3f3f46; }
+
+    /* Botones: primario oscuro y secundarios como tarjetas */
+    [data-testid="stBaseButton-primary"] {
+        background: #18181b;
+        border: 1px solid #18181b;
+        border-radius: 10px;
+        font-weight: 600;
+    }
+    [data-testid="stBaseButton-secondary"],
+    [data-testid="stDownloadButton"] button {
+        background: #ffffff;
+        color: #18181b;
+        border-radius: 10px;
+        border-color: #d4d4d8;
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+    }
     </style>
 """)
 with st.sidebar:
