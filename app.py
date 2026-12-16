@@ -176,7 +176,12 @@ st.html("""
     [data-testid="stStatusWidget"] { display: none !important; }
 
     /* Tipografía y jerarquía */
-    .stApp { font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #18181b; }
+    /* La fuente del tema de Streamlit se aplica a cada elemento, así que la
+       tipografía tiene que forzarse en el texto. Se excluyen los íconos de Material. */
+    .stApp { color: #18181b; }
+    .stApp :not([class*="material"]):not([data-testid="stIconMaterial"]):not(svg):not(svg *) {
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+    }
     .block-container { padding-top: 2.5rem; }
     h1 { font-size: 2.25rem !important; font-weight: 700 !important; letter-spacing: -0.02em; }
     h2 { font-size: 1.5rem !important; font-weight: 650 !important; letter-spacing: -0.01em; margin-top: 1.25rem !important; }
