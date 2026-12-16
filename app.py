@@ -87,8 +87,9 @@ MIAU_FONT = "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-se
 MIAU_PALETTE = ["#18181b", "#2563eb", "#0ea5e9", "#71717a", "#a1a1aa", "#334155"]
 
 
+@alt.theme.register("miau", enable=True)
 def _miau_altair_theme():
-    return {
+    return alt.theme.ThemeConfig({
         "config": {
             "background": "transparent",
             "font": MIAU_FONT,
@@ -124,11 +125,7 @@ def _miau_altair_theme():
             "bar": {"color": "#18181b", "cornerRadiusEnd": 3},
             "circle": {"color": "#2563eb"},
         }
-    }
-
-
-alt.themes.register("miau", _miau_altair_theme)
-alt.themes.enable("miau")
+    })
 
 
 # --- SELECCIÓN DE PLATAFORMA Y UPLOAD EN SIDEBAR (colapsible nativo ☰) ---
@@ -561,7 +558,7 @@ with tab_insights:
                     "Conversiones": [format_integer(row["conversions"]) for row in remaining],
                     "Exceso estimado": [format_currency(row["excess_cost"]) for row in remaining],
                 }),
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
 
@@ -581,7 +578,7 @@ with tab_insights:
 
         st.dataframe(
             eligibility_df[["campaign", "eligibility_status", "eligibility_reason", "is_eligible"]],
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
 
@@ -630,7 +627,7 @@ with tab_insights:
             "Compara lo real contra tus metas: \"en objetivo o mejor\" significa que la meta se cumple; "
             "\"fuera de objetivo\" significa que conviene revisarlo."
         )
-        st.dataframe(comparison, use_container_width=True, hide_index=True)
+        st.dataframe(comparison, width="stretch", hide_index=True)
 
     summary_insights = [i for i in insights if i.question_number > 0]
 
@@ -718,7 +715,7 @@ with tab_charts:
         )
         .properties(height=320)
     )
-    st.altair_chart(trend_chart, use_container_width=True)
+    st.altair_chart(trend_chart, width="stretch")
 
     ranking_column, scatter_column = st.columns(2)
     with ranking_column:
@@ -749,7 +746,7 @@ with tab_charts:
             )
             .properties(height=360)
         )
-        st.altair_chart(ranking_chart, use_container_width=True)
+        st.altair_chart(ranking_chart, width="stretch")
 
     with scatter_column:
         st.subheader("CPA vs. conversiones")
@@ -777,7 +774,7 @@ with tab_charts:
             )
             .properties(height=360)
         )
-        st.altair_chart(scatter_chart, use_container_width=True)
+        st.altair_chart(scatter_chart, width="stretch")
 
     st.subheader("Concentración de inversión y conversiones (Pareto)")
     pareto = build_campaign_pareto(campaign)
@@ -843,7 +840,7 @@ with tab_charts:
         )
         .properties(height=360)
     )
-    st.altair_chart(pareto_chart, use_container_width=True)
+    st.altair_chart(pareto_chart, width="stretch")
 
     st.subheader("Eficiencia: CTR vs. CPA")
     efficiency_chart = (
@@ -874,7 +871,7 @@ with tab_charts:
         )
         .properties(height=420)
     )
-    st.altair_chart(efficiency_chart, use_container_width=True)
+    st.altair_chart(efficiency_chart, width="stretch")
 
 with tab_campaigns:
     st.subheader("Performance por campaña")
@@ -883,7 +880,7 @@ with tab_campaigns:
     )
     st.dataframe(
         campaign_display,
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
     st.download_button(
@@ -896,7 +893,7 @@ with tab_campaigns:
 with tab_daily:
     st.subheader("Detalle diario")
     daily_display = to_display_frame(daily)
-    st.dataframe(daily_display, use_container_width=True, hide_index=True)
+    st.dataframe(daily_display, width="stretch", hide_index=True)
     st.download_button(
         "Descargar detalle CSV",
         daily_display.to_csv(index=False, sep=";").encode("utf-8-sig"),
