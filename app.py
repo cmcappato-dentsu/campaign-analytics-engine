@@ -180,10 +180,13 @@ st.html("""
         font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif !important;
     }
     .block-container { padding-top: 2.5rem; }
-    h1 { font-size: 2.25rem !important; font-weight: 700 !important; letter-spacing: -0.02em; }
-    h2 { font-size: 1.5rem !important; font-weight: 650 !important; letter-spacing: -0.01em; margin-top: 1.25rem !important; }
-    h3 { font-size: 1.1rem !important; font-weight: 600 !important; letter-spacing: -0.005em; }
-    [data-testid="stCaptionContainer"] { color: #71717a; }
+    h1 { font-size: 2.5rem !important; font-weight: 750 !important; letter-spacing: -0.025em; line-height: 1.1 !important; }
+    h2 { font-size: 1.6rem !important; font-weight: 700 !important; letter-spacing: -0.015em; margin-top: 1.75rem !important; }
+    h3 { font-size: 1.25rem !important; font-weight: 700 !important; letter-spacing: -0.01em; margin-top: 1.75rem !important; margin-bottom: 0.4rem !important; }
+    /* Subtítulos y captions: gris legible y más pequeños que los títulos */
+    [data-testid="stCaptionContainer"],
+    [data-testid="stCaptionContainer"] p { color: #52525b !important; font-size: 0.92rem; line-height: 1.5; }
+    [data-testid="stCaptionContainer"] strong { color: #18181b; font-weight: 600; }
     hr { border-color: #e4e4e7 !important; }
 
     /* Pestañas: subrayado fino en vez de la barra de Streamlit */
@@ -296,6 +299,7 @@ with st.sidebar:
         st.subheader("Plantilla de ejemplo")
         st.download_button(
             "Descargar plantilla CSV",
+            icon=":material/download:",
             data=build_template_csv(),
             file_name="plantilla_miau_google_search.csv",
             mime="text/csv",
