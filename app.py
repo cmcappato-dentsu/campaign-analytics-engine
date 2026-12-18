@@ -2,6 +2,7 @@ import streamlit as st
 import altair as alt
 import os
 import pandas as pd
+from pathlib import Path
 from tempfile import NamedTemporaryFile
 from dotenv import load_dotenv
 from streamlit_shadcn_ui import badge, metric_card
@@ -76,10 +77,17 @@ def build_template_csv() -> bytes:
     return "\n".join(lines).encode("utf-8-sig")
 
 
+ASSETS_DIR = Path(__file__).parent / "assets"
+LOGO_PATH = ASSETS_DIR / "logo.png"
+FAVICON_PATH = ASSETS_DIR / "favicon.png"
+
 st.set_page_config(
     page_title="Miau",
+    page_icon=str(FAVICON_PATH),
     layout="wide"
 )
+
+st.logo(str(LOGO_PATH), size="large")
 
 
 # --- TEMA DE GRÁFICOS (Altair) ---
@@ -309,7 +317,11 @@ suffix = None
 if uploaded_file is not None:
     suffix = "." + uploaded_file.name.rsplit(".", 1)[-1].lower()
 
-st.title("Miau")
+title_logo_col, title_col = st.columns([1, 12], vertical_alignment="center")
+with title_logo_col:
+    st.image(str(LOGO_PATH), width=56)
+with title_col:
+    st.title("Miau")
 
 st.caption("**M**arketing **I**ntelligence & **A**utomated **U**nderstanding")
 
