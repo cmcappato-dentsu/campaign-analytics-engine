@@ -2,8 +2,10 @@ import streamlit as st
 import altair as alt
 import os
 import pandas as pd
+from pathlib import Path
 from tempfile import NamedTemporaryFile
 from dotenv import load_dotenv
+from streamlit_shadcn_ui import badge, metric_card
 
 # Cargar variables de entorno desde .env
 load_dotenv()
@@ -64,10 +66,10 @@ TEMPLATE_EXAMPLE = [
 
 
 def build_template_csv() -> bytes:
-    """Genera una plantilla CSV compatible con el adaptador de Google Ads."""
+    """Genera una plantilla CSV compatible con el adaptador de Google Search."""
 
     lines = [
-        "Plantilla Miau - Google Ads",
+        "Plantilla Miau - Google Search",
         "Rango de fechas",
         ",".join(TEMPLATE_HEADERS),
         ",".join(TEMPLATE_EXAMPLE),
@@ -75,10 +77,63 @@ def build_template_csv() -> bytes:
     return "\n".join(lines).encode("utf-8-sig")
 
 
+ASSETS_DIR = Path(__file__).parent / "assets"
+LOGO_PATH = ASSETS_DIR / "logo.png"
+FAVICON_PATH = ASSETS_DIR / "favicon.png"
+
 st.set_page_config(
     page_title="Miau",
+    page_icon=str(FAVICON_PATH),
     layout="wide"
 )
+
+st.logo(str(LOGO_PATH), size="large")
+
+
+# --- TEMA DE GRÁFICOS (Altair) ---
+MIAU_FONT = "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
+MIAU_PALETTE = ["#18181b", "#2563eb", "#0ea5e9", "#71717a", "#a1a1aa", "#334155"]
+
+
+@alt.theme.register("miau", enable=True)
+def _miau_altair_theme():
+    return alt.theme.ThemeConfig({
+        "config": {
+            "background": "transparent",
+            "font": MIAU_FONT,
+            "view": {"stroke": None},
+            "title": {
+                "font": MIAU_FONT,
+                "fontSize": 14,
+                "fontWeight": 600,
+                "color": "#18181b",
+                "anchor": "start",
+            },
+            "axis": {
+                "labelFont": MIAU_FONT,
+                "titleFont": MIAU_FONT,
+                "labelColor": "#71717a",
+                "titleColor": "#52525b",
+                "titleFontWeight": 500,
+                "labelFontSize": 12,
+                "titleFontSize": 12,
+                "gridColor": "#e4e4e7",
+                "domainColor": "#d4d4d8",
+                "tickColor": "#d4d4d8",
+            },
+            "legend": {
+                "labelFont": MIAU_FONT,
+                "titleFont": MIAU_FONT,
+                "labelColor": "#52525b",
+                "titleColor": "#52525b",
+            },
+            "range": {"category": MIAU_PALETTE},
+            "line": {"color": "#18181b", "strokeWidth": 2},
+            "point": {"color": "#18181b", "filled": True},
+            "bar": {"color": "#18181b", "cornerRadiusEnd": 3},
+            "circle": {"color": "#2563eb"},
+        }
+    })
 
 
 # --- SELECCIÓN DE PLATAFORMA Y UPLOAD EN SIDEBAR (colapsible nativo ☰) ---
@@ -110,12 +165,94 @@ st.html("""
     [data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(> .st-key-template_footer) {
         position: sticky;
         bottom: 0;
-        z-index: 1;
+        z-index: 10;
         flex-shrink: 0;
         margin-top: auto;
         padding-block: 0.75rem;
-        border-top: 1px solid var(--st-border-color);
-        background: var(--st-secondary-background-color);
+        border-top: 1px solid #e4e4e7;
+        background: #fafafa;
+        isolation: isolate;
+    }
+    /* Chrome de Streamlit: barra superior, menú y decoración */
+    [data-testid="stHeader"] { background: transparent; }
+    [data-testid="stToolbar"],
+    [data-testid="stAppDeployButton"],
+    [data-testid="stDecoration"],
+    [data-testid="stStatusWidget"] { display: none !important; }
+
+    /* Tipografía y jerarquía */
+    /* La fuente del tema de Streamlit se aplica a cada elemento, así que la
+       tipografía tiene que forzarse en el texto. Se excluyen los íconos de Material. */
+    .stApp { color: #18181b; }
+    .stApp :not([class*="material"]):not([data-testid="stIconMaterial"]):not(svg):not(svg *) {
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+    }
+    .block-container { padding-top: 2.5rem; }
+    h1 { font-size: 2.5rem !important; font-weight: 750 !important; letter-spacing: -0.025em; line-height: 1.1 !important; }
+    h2 { font-size: 1.6rem !important; font-weight: 700 !important; letter-spacing: -0.015em; margin-top: 1.75rem !important; }
+    h3 { font-size: 1.25rem !important; font-weight: 700 !important; letter-spacing: -0.01em; margin-top: 1.75rem !important; margin-bottom: 0.4rem !important; }
+    /* Subtítulos y captions: gris legible y más pequeños que los títulos */
+    [data-testid="stCaptionContainer"],
+    [data-testid="stCaptionContainer"] p { color: #52525b !important; font-size: 0.92rem; line-height: 1.5; }
+    [data-testid="stCaptionContainer"] strong { color: #18181b; font-weight: 600; }
+    hr { border-color: #e4e4e7 !important; }
+
+    /* Pestañas: subrayado fino en vez de la barra de Streamlit */
+    [data-baseweb="tab-list"] { gap: 4px; border-bottom: 1px solid #e4e4e7; }
+    button[data-baseweb="tab"] { font-weight: 500; color: #71717a; padding: 0.5rem 0.9rem; }
+    button[data-baseweb="tab"][aria-selected="true"] { color: #18181b; font-weight: 600; }
+    [data-baseweb="tab-highlight"] { background-color: #18181b !important; height: 2px !important; }
+
+    /* Tarjetas, alertas, expanders, tablas y botones */
+    [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) {
+        border-radius: 12px;
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+    }
+    [data-testid="stAlert"] { border-radius: 10px; border: 1px solid #e4e4e7; }
+    [data-testid="stExpander"] { border: 1px solid #e4e4e7; border-radius: 10px; box-shadow: none; }
+    [data-testid="stExpander"] summary p { font-weight: 600; }
+    [data-testid="stDataFrame"] { border: 1px solid #e4e4e7; border-radius: 10px; overflow: hidden; }
+    [data-testid="stBaseButton-secondary"] { border-radius: 8px; border-color: #d4d4d8; }
+
+    /* Look de tarjetas: fondo tenue, paneles blancos con borde y sombra suave */
+    .stApp { background: #f8fafc; }
+    [data-testid="stSidebar"] { background: #ffffff; border-right: 1px solid #e4e4e7; }
+    [data-testid="stFileUploader"] section {
+        background: #ffffff;
+        border: 1px dashed #d4d4d8;
+        border-radius: 12px;
+    }
+    [data-testid="stFileUploader"] section:hover { border-color: #a1a1aa; }
+
+    /* Alertas sobrias: fondo blanco y acento de color en el borde izquierdo */
+    [data-testid="stAlertContainer"] {
+        background: #ffffff;
+        border: 1px solid #e4e4e7;
+        border-left: 4px solid #71717a;
+        border-radius: 12px;
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+    }
+    [data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) { border-left-color: #dc2626; }
+    [data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) { border-left-color: #16a34a; }
+    [data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) { border-left-color: #f59e0b; }
+    [data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]) { border-left-color: #a1a1aa; }
+    [data-testid="stAlertContainer"] p { color: #3f3f46; }
+
+    /* Botones: primario oscuro y secundarios como tarjetas */
+    [data-testid="stBaseButton-primary"] {
+        background: #18181b;
+        border: 1px solid #18181b;
+        border-radius: 10px;
+        font-weight: 600;
+    }
+    [data-testid="stBaseButton-secondary"],
+    [data-testid="stDownloadButton"] button {
+        background: #ffffff;
+        color: #18181b;
+        border-radius: 10px;
+        border-color: #d4d4d8;
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
     }
     </style>
 """)
@@ -139,9 +276,9 @@ with st.sidebar:
         st.caption("Los objetivos y opciones avanzadas se habilitan al cargar un archivo.")
     else:
         st.divider()
-        st.subheader("🎯 Objetivos de performance")
+        st.subheader("Objetivos de performance")
         st.caption(
-            "✍️ Registrar aquí las metas definidas por el supervisor o acordadas "
+            "Registrar aquí las metas definidas por el supervisor o acordadas "
             "con el cliente. La app las usa para avisar cuando algo se sale del "
             "plan. Los valores precargados son **un ejemplo básico**: conviene "
             "editarlos con las metas reales. Si una métrica no tiene objetivo, dejar en 0."
@@ -158,20 +295,21 @@ with st.sidebar:
         }
 
         st.info(
-            "ℹ️ **¿Para qué sirve esto?**\n\n"
+            "**¿Para qué sirve esto?**\n\n"
             "- Los objetivos cargados son el **norte**: la app compara lo real contra lo propuesto.\n"
             "- Si el CPC o el CPA superan el objetivo, se genera una alerta. Si el CTR o la tasa de conversión caen, también.\n"
             "- En la pestaña **Insights** hay una tabla que resume: cuánto se viene obteniendo, cuánto se busca y cuánto falta (o sobra).\n\n"
-            "💡 **Tip:** si una métrica no tiene objetivo, dejar en 0 y la app la ignora. "
+            "**Tip:** si una métrica no tiene objetivo, dejar en 0 y la app la ignora. "
             "Los números se pueden cambiar y todo se actualiza solo, sin recargar."
         )
 
     with st.container(key="template_footer"):
         st.subheader("Plantilla de ejemplo")
         st.download_button(
-            "⬇️ Descargar plantilla CSV",
+            "Descargar plantilla CSV",
+            icon=":material/download:",
             data=build_template_csv(),
-            file_name="plantilla_miau_google_ads.csv",
+            file_name="plantilla_miau_google_search.csv",
             mime="text/csv",
         )
 
@@ -179,7 +317,11 @@ suffix = None
 if uploaded_file is not None:
     suffix = "." + uploaded_file.name.rsplit(".", 1)[-1].lower()
 
-st.title("Miau")
+title_logo_col, title_col = st.columns([1, 12], vertical_alignment="center")
+with title_logo_col:
+    st.image(str(LOGO_PATH), width=56)
+with title_col:
+    st.title("Miau")
 
 st.caption("**M**arketing **I**ntelligence & **A**utomated **U**nderstanding")
 
@@ -188,22 +330,22 @@ if uploaded_file is None:
         "Motor de análisis automatizado de campañas que orienta y alinea al equipo de paid media."
     )
     st.info(
-        "👋 **¿Qué ofrece Miau?** A partir del reporte de campañas, la app muestra de un vistazo: KPIs generales, performance por campaña, evolución diaria, gráficos de inversión y eficiencia, y alertas automáticas contra los objetivos definidos.\n\n"
-        "🧭 **¿Para qué sirve?** Miau es una **guía**: orienta, prioriza los hallazgos y alinea al equipo sobre dónde poner el foco. No reemplaza el criterio del analista: las decisiones finales y la implementación en las plataformas quedan en manos del equipo."
+        "**¿Qué ofrece Miau?** A partir del reporte de campañas, la app muestra de un vistazo: KPIs generales, performance por campaña, evolución diaria, gráficos de inversión y eficiencia, y alertas automáticas contra los objetivos definidos.\n\n"
+        "**¿Para qué sirve?** Miau es una **guía**: orienta, prioriza los hallazgos y alinea al equipo sobre dónde poner el foco. No reemplaza el criterio del analista: las decisiones finales y la implementación en las plataformas quedan en manos del equipo."
     )
 
     st.divider()
-    st.subheader("📤 Cómo subir el archivo")
+    st.subheader("Cómo subir el archivo")
     st.markdown(
         "**1. Seleccionar la plataforma** en el panel lateral izquierdo. "
-        "Actualmente está disponible **Google Ads**."
+        "Actualmente está disponible **Google Search**."
     )
     st.markdown(
         "**2. Cargar el archivo** desde el botón de carga. Formatos aceptados: "
         "`.csv`, `.xlsx` y `.xls`."
     )
     st.markdown(
-        "**3. Usar la descarga del Editor de Informes de Google Ads**, no la de "
+        "**3. Usar la descarga del Editor de Informes de Google Search**, no la de "
         "la pestaña Campañas. El archivo presenta la siguiente estructura:"
     )
     st.markdown(
@@ -216,7 +358,7 @@ if uploaded_file is None:
     )
 
     st.divider()
-    st.subheader("📦 Qué datos contiene el reporte")
+    st.subheader("Qué datos contiene el reporte")
     st.markdown(
         "El reporte se compone de columnas obligatorias y opcionales. "
         "Los encabezados se aceptan en español o inglés."
@@ -253,7 +395,7 @@ if uploaded_file is None:
     )
 
     st.divider()
-    st.subheader("🧭 Cómo cargarlo, paso a paso")
+    st.subheader("Cómo cargarlo, paso a paso")
     st.markdown(
         "1. Seleccionar la plataforma en el panel lateral izquierdo.\n"
         "2. Cargar el reporte.\n"
@@ -266,7 +408,7 @@ if uploaded_file is None:
         "es opcional."
     )
     st.info(
-        "💡 **Si algo no funciona**, la app indica el problema exacto antes de "
+        "**Si algo no funciona**, la app indica el problema exacto antes de "
         "procesar: columna faltante, moneda sin cotización o archivo sin filas válidas."
     )
 
@@ -287,7 +429,7 @@ finally:
         os.unlink(temporary_path)
 
 # 🤖 Resumen Ejecutivo con IA (después de carga, antes de KPIs)
-st.subheader("🤖 Resumen Ejecutivo con IA")
+st.subheader("Resumen ejecutivo con IA")
 use_llm = st.checkbox(
     "Generar resumen ejecutivo con IA (Groq)",
     value=False,
@@ -305,12 +447,12 @@ if use_llm:
     
     if secrets_key:
         api_key = secrets_key
-        st.success("✅ API key configurada (Secrets)")
+        st.success("API key configurada (Secrets)")
     elif env_key:
         api_key = env_key
-        st.success("✅ API key configurada (.env)")
+        st.success("API key configurada (.env)")
     else:
-        st.error("❌ Falta GROQ_API_KEY. Agregala a .env local o Secrets en producción.")
+        st.error("Falta GROQ_API_KEY. Agregala a .env local o Secrets en producción.")
         use_llm = False
 
 st.divider()
@@ -386,44 +528,33 @@ st.caption(
     "las cotizaciones se consultan en cada análisis."
 )
 
-def _kpi_card(label: str, value: str, emoji: str = "") -> str:
-    return f"""
-    <div style="
-        background-color: #ffffff;
-        border: 1px solid #f1f3f5;
-        border-left: 3px solid #a5d8ff;
-        border-radius: 8px;
-        padding: 12px 14px;
-        margin-bottom: 8px;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-    ">
-        <div style="font-size: 0.8rem; color: #adb5bd; text-transform: uppercase; letter-spacing: 0.5px;">{emoji} {label}</div>
-        <div style="font-size: 1.6rem; font-weight: 600; color: #495057;">{value}</div>
-    </div>
-    """
-
 kpi_columns = st.columns(5)
 kpi_data = [
-    ("Inversión", format_currency(total_spend), "💰"),
-    ("Impresiones", format_integer(total_impressions), "👁️"),
-    ("Clics", format_integer(total_clicks), "👆"),
-    ("CTR", format_percentage(ctr), "📈"),
-    ("CPA", format_currency(cpa), "🎯"),
+    ("Inversión", format_currency(total_spend)),
+    ("Impresiones", format_integer(total_impressions)),
+    ("Clics", format_integer(total_clicks)),
+    ("CTR", format_percentage(ctr)),
+    ("CPA", format_currency(cpa)),
 ]
-for column, (label, value, emoji) in zip(kpi_columns, kpi_data):
-    column.markdown(_kpi_card(label, value, emoji), unsafe_allow_html=True)
+for column, (label, value) in zip(kpi_columns, kpi_data):
+    with column:
+        metric_card(
+            label=label,
+            value=value,
+            key=f"kpi-{label.lower()}",
+        )
 
 # --- TABS ---
 tab_insights, tab_charts, tab_campaigns, tab_daily = st.tabs(
-    ["🎯 Insights", "📊 Gráficos", "📋 Por campaña", "📅 Detalle diario"]
+    ["Insights", "Gráficos", "Por campaña", "Detalle diario"]
 )
 
 with tab_insights:
     status_meta = {
-        "critical": ("🔴", "Acción urgente", "#e03131", "#fff5f5"),
-        "warning": ("🟡", "Para revisar", "#f08c00", "#fff9db"),
-        "ok": ("🟢", "En orden", "#2f9e44", "#ebfbee"),
-        "info": ("🔵", "Informativo", "#1c7ed6", "#e7f5ff"),
+        "critical": ("", "Acción urgente", "#e03131", "#fff5f5"),
+        "warning": ("", "Para revisar", "#f08c00", "#fff9db"),
+        "ok": ("", "En orden", "#2f9e44", "#ebfbee"),
+        "info": ("", "Informativo", "#1c7ed6", "#e7f5ff"),
     }
 
     def _insight_card(insight):
@@ -451,7 +582,7 @@ with tab_insights:
                 {card_title}
             </div>
             <div style="font-size: 0.72rem; color: {color}; font-weight: 600;">
-                {icon} {label}
+                {label}
             </div>
         </div>
         </a>
@@ -484,27 +615,27 @@ with tab_insights:
                     "Conversiones": [format_integer(row["conversions"]) for row in remaining],
                     "Exceso estimado": [format_currency(row["excess_cost"]) for row in remaining],
                 }),
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
 
-    st.markdown("## 🎯 Lectura rápida de la cuenta")
+    st.markdown("## Lectura rápida de la cuenta")
     st.caption(
         "Cada bloque responde una pregunta clave y te marca de un vistazo si hay que actuar."
     )
 
     # Resumen de elegibilidad (primero, contexto de qué campañas entran al análisis)
     elig_summary = get_eligibility_summary(eligibility_df)
-    with st.expander("📋 Elegibilidad de campañas para análisis", expanded=False):
+    with st.expander("Elegibilidad de campañas para análisis", expanded=False):
         col1, col2, col3, col4 = st.columns(4)
         col1.metric("Total campañas", elig_summary["total_campaigns"])
-        col2.metric("✅ Elegibles", elig_summary["eligible"])
-        col3.metric("🟡 Volumen insuficiente", elig_summary["insufficient_volume"])
-        col4.metric("🔴 Gasto sin resultados", elig_summary["spend_no_results"])
+        col2.metric("Elegibles", elig_summary["eligible"])
+        col3.metric("Volumen insuficiente", elig_summary["insufficient_volume"])
+        col4.metric("Gasto sin resultados", elig_summary["spend_no_results"])
 
         st.dataframe(
             eligibility_df[["campaign", "eligibility_status", "eligibility_reason", "is_eligible"]],
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
 
@@ -535,11 +666,11 @@ with tab_insights:
             if deviation is None:
                 estado = "—"
             elif abs(deviation) <= 0.10:
-                estado = "🟢 En objetivo"
+                estado = "En objetivo"
             elif (metric in lower_is_better and deviation < 0) or (metric not in lower_is_better and deviation > 0):
-                estado = "🟢 Mejor que objetivo"
+                estado = "Mejor que objetivo"
             else:
-                estado = "🔴 Fuera de objetivo"
+                estado = "Fuera de objetivo"
             rows.append({
                 "Métrica": labels[metric],
                 "Real": f"{actual:.2%}" if is_rate and actual is not None else (f"{actual:,.2f}" if actual is not None else "—"),
@@ -548,19 +679,19 @@ with tab_insights:
                 "Estado": estado,
             })
         comparison = pd.DataFrame(rows)
-        st.markdown("### 🎯 Objetivos vs performance")
+        st.markdown("### Objetivos vs performance")
         st.caption(
-            "Compara lo real contra tus metas. 🟢 = en objetivo o mejor; "
-            "🔴 = te alejaste y conviene revisarlo."
+            "Compara lo real contra tus metas: \"en objetivo o mejor\" significa que la meta se cumple; "
+            "\"fuera de objetivo\" significa que conviene revisarlo."
         )
-        st.dataframe(comparison, use_container_width=True, hide_index=True)
+        st.dataframe(comparison, width="stretch", hide_index=True)
 
     summary_insights = [i for i in insights if i.question_number > 0]
 
-    st.markdown("### 🔎 Resumen de un vistazo")
+    st.markdown("### Resumen de un vistazo")
     st.caption(
         "Semáforo de las 7 preguntas. Hacé clic en cualquier tarjeta para ir al detalle. "
-        "Empezá por los bloques en 🔴 y 🟡: son los que necesitan decisión."
+        "Empezá por los bloques de Acción urgente y Para revisar: son los que necesitan decisión."
     )
     summary_columns = st.columns(3)
     for index, insight in enumerate(summary_insights):
@@ -568,19 +699,26 @@ with tab_insights:
             st.markdown(_insight_card(insight), unsafe_allow_html=True)
 
     # Renderizar insights (7 preguntas) como tarjetas con título amigable
-    st.markdown("### 📌 Detalle pregunta por pregunta")
+    st.markdown("### Detalle pregunta por pregunta")
+    status_badge_variant = {
+        "critical": "destructive",
+        "warning": "secondary",
+        "ok": "default",
+        "info": "outline",
+    }
     for insight in insights:
-        icon, label, color, _background = status_meta.get(
+        icon, label, _color, _background = status_meta.get(
             insight.status, status_meta["info"]
         )
         card_title = insight.title or insight.question
         anchor = f"insight-{insight.question_number}"
         st.markdown(f'<div id="{anchor}"></div>', unsafe_allow_html=True)
         with st.container(border=True):
-            st.markdown(
-                f"**{icon} {insight.question_number}. {card_title}** "
-                f"<span style='color:{color}; font-size:0.8rem; font-weight:600;'>· {label}</span>",
-                unsafe_allow_html=True,
+            st.markdown(f"**{insight.question_number}. {card_title}**")
+            badge(
+                label,
+                variant=status_badge_variant.get(insight.status, "outline"),
+                key=f"insight-badge-{insight.question_number}",
             )
             st.markdown(insight.answer)
             if insight.question_number == 3:
@@ -589,7 +727,7 @@ with tab_insights:
     # Botón descargar reporte completo (Markdown)
     markdown_report = format_report_markdown(insights)
     st.download_button(
-        "📄 Descargar reporte completo (Markdown)",
+        "Descargar reporte completo (Markdown)",
         markdown_report.encode("utf-8"),
         file_name="reporte_miau.md",
         mime="text/markdown",
@@ -634,7 +772,7 @@ with tab_charts:
         )
         .properties(height=320)
     )
-    st.altair_chart(trend_chart, use_container_width=True)
+    st.altair_chart(trend_chart, width="stretch")
 
     ranking_column, scatter_column = st.columns(2)
     with ranking_column:
@@ -665,7 +803,7 @@ with tab_charts:
             )
             .properties(height=360)
         )
-        st.altair_chart(ranking_chart, use_container_width=True)
+        st.altair_chart(ranking_chart, width="stretch")
 
     with scatter_column:
         st.subheader("CPA vs. conversiones")
@@ -693,7 +831,7 @@ with tab_charts:
             )
             .properties(height=360)
         )
-        st.altair_chart(scatter_chart, use_container_width=True)
+        st.altair_chart(scatter_chart, width="stretch")
 
     st.subheader("Concentración de inversión y conversiones (Pareto)")
     pareto = build_campaign_pareto(campaign)
@@ -759,7 +897,7 @@ with tab_charts:
         )
         .properties(height=360)
     )
-    st.altair_chart(pareto_chart, use_container_width=True)
+    st.altair_chart(pareto_chart, width="stretch")
 
     st.subheader("Eficiencia: CTR vs. CPA")
     efficiency_chart = (
@@ -790,7 +928,7 @@ with tab_charts:
         )
         .properties(height=420)
     )
-    st.altair_chart(efficiency_chart, use_container_width=True)
+    st.altair_chart(efficiency_chart, width="stretch")
 
 with tab_campaigns:
     st.subheader("Performance por campaña")
@@ -799,7 +937,7 @@ with tab_campaigns:
     )
     st.dataframe(
         campaign_display,
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
     st.download_button(
@@ -812,7 +950,7 @@ with tab_campaigns:
 with tab_daily:
     st.subheader("Detalle diario")
     daily_display = to_display_frame(daily)
-    st.dataframe(daily_display, use_container_width=True, hide_index=True)
+    st.dataframe(daily_display, width="stretch", hide_index=True)
     st.download_button(
         "Descargar detalle CSV",
         daily_display.to_csv(index=False, sep=";").encode("utf-8-sig"),

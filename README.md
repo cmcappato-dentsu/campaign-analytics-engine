@@ -2,7 +2,7 @@
 
 Motor interno para el procesamiento automatizado, normalización y análisis de performance de campañas de publicidad digital.
 
-El proyecto está inicialmente orientado al procesamiento de reportes exportados desde Google Ads y diseñado para evolucionar hacia una solución extensible de análisis de Paid Media.
+El proyecto está inicialmente orientado al procesamiento de reportes exportados desde Google Search y diseñado para evolucionar hacia una solución extensible de análisis de Paid Media.
 
 ---
 
@@ -41,7 +41,7 @@ El proyecto contempla:
 - Agregación de información por campaña.
 - Preparación de datos para análisis automatizado.
 
-El proyecto está inicialmente enfocado en reportes exportados desde Google Ads.
+El proyecto está inicialmente enfocado en reportes exportados desde Google Search.
 
 ---
 
@@ -210,7 +210,7 @@ campaign-analytics-engine/
 ├── src/                           # Código fuente principal
 │   ├── sources/                   # Adaptadores por plataforma/fuente
 │   │   ├── registry.py            # Registro de fuentes disponibles
-│   │   └── google_ads.py          # Adaptador inicial
+│   │   └── google_search.py          # Adaptador inicial
 │   ├── __init__.py
 │   ├── loader.py                  # Entrada agnóstica de carga
 │   ├── presentation.py            # Nombres descriptivos para resultados
@@ -254,7 +254,7 @@ La aplicación se abrirá en el navegador predeterminado.
 La versión actual permite:
 
 - Cargar reportes de la fuente seleccionada en CSV, XLSX o XLS.
-- Procesar el adaptador inicial de Google Ads en español e inglés.
+- Procesar el adaptador inicial de Google Search en español e inglés.
 - Consultar KPIs generales, performance por campaña y detalle diario.
 - Explorar evolución diaria, ranking de inversión, Pareto y eficiencia de campañas mediante gráficos interactivos.
 - Consultar y descargar resultados con nombres de columnas descriptivos.
@@ -317,7 +317,7 @@ Esta documentación incluye:
 - Contexto del negocio.
 - Roadmap.
 - Decisiones de arquitectura.
-- Análisis de los reportes de Google Ads.
+- Análisis de los reportes de Google Search.
 - Diccionario de datos.
 - Definición de métricas.
 - Criterios de elegibilidad.

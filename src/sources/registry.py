@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Callable
 
-from . import google_ads
+from . import google_search
 
 
 @dataclass(frozen=True)
@@ -17,11 +17,11 @@ class SourceAdapter:
 
 
 SOURCE_ADAPTERS = {
-    google_ads.SOURCE_ID: SourceAdapter(
-        source_id=google_ads.SOURCE_ID,
-        label=google_ads.DISPLAY_NAME,
-        extensions=google_ads.SUPPORTED_EXTENSIONS,
-        load=google_ads.load_report,
+    google_search.SOURCE_ID: SourceAdapter(
+        source_id=google_search.SOURCE_ID,
+        label=google_search.DISPLAY_NAME,
+        extensions=google_search.SUPPORTED_EXTENSIONS,
+        load=google_search.load_report,
     ),
 }
 
