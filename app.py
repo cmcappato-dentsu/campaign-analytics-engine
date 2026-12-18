@@ -317,11 +317,8 @@ suffix = None
 if uploaded_file is not None:
     suffix = "." + uploaded_file.name.rsplit(".", 1)[-1].lower()
 
-title_logo_col, title_col = st.columns([1, 12], vertical_alignment="center")
-with title_logo_col:
-    st.image(str(LOGO_PATH), width=56)
-with title_col:
-    st.title("Miau")
+
+st.title("MIAU")
 
 st.caption("**M**arketing **I**ntelligence & **A**utomated **U**nderstanding")
 
