@@ -147,13 +147,13 @@ export function buildInsights(
   const networkZeroConversion: { campaign: string; network: string; spend: number; share: number }[] = []
   const networkGroups = new Map<string, Row[]>()
   for (const row of daily) {
-    const key = `${textOf(row.campaign)}||${textOf(row.network) || 'sin red'}`
+    const key = JSON.stringify([textOf(row.campaign), textOf(row.network) || 'sin red'])
     const bucket = networkGroups.get(key) ?? []
     bucket.push(row)
     networkGroups.set(key, bucket)
   }
   for (const [key, rows] of networkGroups) {
-    const [campaignName, network] = key.split('||')
+    const [campaignName, network] = JSON.parse(key) as [string, string]
     const spend = rows.reduce((sum, r) => sum + (num(r, 'spend_usd') ?? 0), 0)
     const conversions = rows.reduce((sum, r) => sum + (num(r, 'conversions') ?? 0), 0)
     const share = totalSpend > 0 ? spend / totalSpend : 0
