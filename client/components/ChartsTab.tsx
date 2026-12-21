@@ -115,7 +115,7 @@ export default function ChartsTab(props: {
           <h3>Top 10 campañas por inversión</h3>
           <ResponsiveContainer width="100%" height={360}>
             <BarChart data={rankData} layout="vertical" margin={{ left: 40, right: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e9ecef" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#B4B9C3" />
               <XAxis
                 type="number"
                 tickFormatter={(value: number) => value.toLocaleString('es-AR')}
@@ -124,7 +124,7 @@ export default function ChartsTab(props: {
               <Tooltip
                 formatter={(value) => `USD ${Number(value).toLocaleString('es-AR')}`}
               />
-              <Bar dataKey="spend_usd" fill="#1c7ed6" radius={[0, 4, 4, 0]} />
+              <Bar dataKey="spend_usd" fill="#646ED2" radius={[0, 4, 4, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -133,7 +133,7 @@ export default function ChartsTab(props: {
           <h3>CPA vs. conversiones</h3>
           <ResponsiveContainer width="100%" height={360}>
             <ScatterChart margin={{ left: 10, right: 20, bottom: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e9ecef" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#B4B9C3" />
               <XAxis
                 type="number"
                 dataKey="cpa"
@@ -145,7 +145,7 @@ export default function ChartsTab(props: {
                 formatter={(value, name) => [Number(value).toLocaleString('es-AR'), String(name)]}
                 labelFormatter={() => ''}
               />
-              <Scatter data={scatterData} fill="#1c7ed6" fillOpacity={0.7} />
+              <Scatter data={scatterData} fill="#646ED2" fillOpacity={0.7} />
             </ScatterChart>
           </ResponsiveContainer>
         </div>
@@ -155,7 +155,7 @@ export default function ChartsTab(props: {
         <h3>Concentración de inversión y conversiones (Pareto)</h3>
         <ResponsiveContainer width="100%" height={360}>
           <ComposedChart data={paretoLineData} margin={{ left: 10, right: 10, bottom: 20 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e9ecef" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#B4B9C3" />
             <XAxis
               dataKey="rank"
               label={{
@@ -178,9 +178,9 @@ export default function ChartsTab(props: {
               }}
             />
             <Legend />
-            <Bar dataKey="Participación de inversión" fill="#1c7ed6" fillOpacity={0.35} />
-            <Line type="monotone" dataKey="Inversión acumulada" stroke="#f08c00" dot />
-            <Line type="monotone" dataKey="Conversiones acumuladas" stroke="#2f9e44" dot />
+            <Bar dataKey="Participación de inversión" fill="#646ED2" fillOpacity={0.35} />
+            <Line type="monotone" dataKey="Inversión acumulada" stroke="#FF5023" dot />
+            <Line type="monotone" dataKey="Conversiones acumuladas" stroke="#008287" dot />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
@@ -189,7 +189,7 @@ export default function ChartsTab(props: {
         <h3>Eficiencia: CTR vs. CPA</h3>
         <ResponsiveContainer width="100%" height={420}>
           <ScatterChart margin={{ left: 10, right: 20, bottom: 20 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e9ecef" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#B4B9C3" />
             <XAxis
               type="number"
               dataKey="cpa"
@@ -208,7 +208,7 @@ export default function ChartsTab(props: {
                 return [Number(value).toLocaleString('es-AR'), name]
               }}
             />
-            <Scatter data={scatterData} fill="#2f9e44" fillOpacity={0.7} />
+            <Scatter data={scatterData} fill="#008287" fillOpacity={0.7} />
           </ScatterChart>
         </ResponsiveContainer>
       </div>
@@ -238,11 +238,11 @@ function LineChartAuto(props: {
 }) {
   return (
     <LineChart data={props.data} margin={{ left: 10, right: 20, bottom: 10 }}>
-      <CartesianGrid strokeDasharray="3 3" stroke="#e9ecef" />
+      <CartesianGrid strokeDasharray="3 3" stroke="#B4B9C3" />
       <XAxis dataKey="date" tick={{ fontSize: 11 }} />
       <YAxis tickFormatter={props.format} />
       <Tooltip formatter={(value) => props.format(Number(value))} />
-      <Line type="monotone" dataKey="value" name={props.label} stroke="#1c7ed6" dot={{ r: 3 }} />
+      <Line type="monotone" dataKey="value" name={props.label} stroke="#646ED2" dot={{ r: 3 }} />
     </LineChart>
   )
 }

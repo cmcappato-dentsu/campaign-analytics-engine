@@ -1,24 +1,30 @@
 :root {
-  --bg: #f7f8fa;
-  --surface: #ffffff;
-  --border: #e9ecef;
-  --border-strong: #dee2e6;
-  --text: #212529;
-  --text-secondary: #495057;
-  --text-muted: #adb5bd;
-  --accent: #1c7ed6;
-  --accent-soft: #a5d8ff;
-  --accent-bg: #e7f5ff;
+  /* Fondos: solo paleta primaria MIAU */
+  --bg: #E6E6E6;
+  --surface: #E6E6E6;
+  --surface-strong: #B4B9C3;
+  --border: #B4B9C3;
+  --border-strong: #323232;
+  /* Texto: negro sobre fondos claros */
+  --text: #000000;
+  --text-secondary: #000000;
+  --text-muted: #323232;
+  /* CTA y enlaces: Purple (excepción de marca) */
+  --accent: #646ED2;
+  --accent-soft: #B4B9C3;
+  --accent-bg: #B4B9C3;
+  /* Colores de estado (semáforo): se conservan por función */
   --critical: #e03131;
   --critical-bg: #fff5f5;
   --warning: #f08c00;
   --warning-bg: #fff9db;
   --ok: #2f9e44;
   --ok-bg: #ebfbee;
-  --info: #1c7ed6;
-  --info-bg: #e7f5ff;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --info: #646ED2;
+  --info-bg: #B4B9C3;
+  --shadow: none;
   --radius: 10px;
+  --font: Verdana, Geneva, sans-serif;
 }
 
 * {
@@ -27,7 +33,7 @@
 
 body {
   margin: 0;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font);
   background: var(--bg);
   color: var(--text);
   font-size: 14px;
@@ -123,7 +129,7 @@ body {
 
 .info-box {
   background: var(--info-bg);
-  border: 1px solid #bde0fe;
+  border: 1px solid #B4B9C3;
   border-radius: 8px;
   padding: 10px 12px;
   font-size: 0.8rem;
@@ -199,7 +205,7 @@ body {
 
 .landing-info {
   background: var(--info-bg);
-  border: 1px solid #bde0fe;
+  border: 1px solid #B4B9C3;
   border-radius: var(--radius);
   padding: 14px 16px;
   margin-top: 16px;
@@ -418,7 +424,7 @@ body {
 }
 
 .data-table tr:hover td {
-  background: #f8f9fa;
+  background: #E6E6E6;
 }
 
 .chart-block {
@@ -492,4 +498,31 @@ body {
   font-size: 0.8rem;
   color: var(--text-muted);
   margin: 4px 0 0;
+}
+
+/* ---------- Marca MIAU ---------- */
+h1, h2, h3, h4 {
+  text-transform: uppercase;
+}
+
+/* Sidebar: Light Black con texto blanco */
+.sidebar {
+  background: #323232;
+  border-right: none;
+  color: #FFFFFF;
+}
+
+.sidebar * {
+  color: #FFFFFF;
+}
+
+.sidebar input,
+.sidebar select,
+.sidebar textarea {
+  color: #000000;
+  background: #FFFFFF;
+}
+
+.sidebar a {
+  color: #B4B9C3;
 }

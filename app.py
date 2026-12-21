@@ -91,8 +91,9 @@ st.logo(str(LOGO_PATH), size="large")
 
 
 # --- TEMA DE GRÁFICOS (Altair) ---
-MIAU_FONT = "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
-MIAU_PALETTE = ["#18181b", "#2563eb", "#0ea5e9", "#71717a", "#a1a1aa", "#334155"]
+MIAU_FONT = "Verdana, Geneva, sans-serif"
+# Series de datos: solo colores secundarios de la marca (Purple, Light Blue, Teal, Red, Light Green, Pink)
+MIAU_PALETTE = ["#646ED2", "#00D2E6", "#008287", "#FF5023", "#AAFF6E", "#F0BEBE"]
 
 
 @alt.theme.register("miau", enable=True)
@@ -106,32 +107,32 @@ def _miau_altair_theme():
                 "font": MIAU_FONT,
                 "fontSize": 14,
                 "fontWeight": 600,
-                "color": "#18181b",
+                "color": "#000000",
                 "anchor": "start",
             },
             "axis": {
                 "labelFont": MIAU_FONT,
                 "titleFont": MIAU_FONT,
-                "labelColor": "#71717a",
-                "titleColor": "#52525b",
+                "labelColor": "#000000",
+                "titleColor": "#000000",
                 "titleFontWeight": 500,
                 "labelFontSize": 12,
                 "titleFontSize": 12,
-                "gridColor": "#e4e4e7",
-                "domainColor": "#d4d4d8",
-                "tickColor": "#d4d4d8",
+                "gridColor": "#B4B9C3",
+                "domainColor": "#323232",
+                "tickColor": "#323232",
             },
             "legend": {
                 "labelFont": MIAU_FONT,
                 "titleFont": MIAU_FONT,
-                "labelColor": "#52525b",
-                "titleColor": "#52525b",
+                "labelColor": "#000000",
+                "titleColor": "#000000",
             },
             "range": {"category": MIAU_PALETTE},
-            "line": {"color": "#18181b", "strokeWidth": 2},
-            "point": {"color": "#18181b", "filled": True},
-            "bar": {"color": "#18181b", "cornerRadiusEnd": 3},
-            "circle": {"color": "#2563eb"},
+            "line": {"color": "#646ED2", "strokeWidth": 2},
+            "point": {"color": "#646ED2", "filled": True},
+            "bar": {"color": "#646ED2", "cornerRadiusEnd": 3},
+            "circle": {"color": "#646ED2"},
         }
     })
 
@@ -169,8 +170,8 @@ st.html("""
         flex-shrink: 0;
         margin-top: auto;
         padding-block: 0.75rem;
-        border-top: 1px solid #e4e4e7;
-        background: #fafafa;
+        border-top: 1px solid #B4B9C3;
+        background: #323232;
         isolation: isolate;
     }
     /* Chrome de Streamlit: barra superior, menú y decoración */
@@ -183,74 +184,76 @@ st.html("""
     /* Tipografía y jerarquía */
     /* La fuente del tema de Streamlit se aplica a cada elemento, así que la
        tipografía tiene que forzarse en el texto. Se excluyen los íconos de Material. */
-    .stApp { color: #18181b; }
+    .stApp { color: #000000; }
     .stApp :not([class*="material"]):not([data-testid="stIconMaterial"]):not(svg):not(svg *) {
-        font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+        font-family: Verdana, Geneva, sans-serif !important;
     }
     .block-container { padding-top: 2.5rem; }
+    h1, h2, h3 { text-transform: uppercase; }
     h1 { font-size: 2.5rem !important; font-weight: 750 !important; letter-spacing: -0.025em; line-height: 1.1 !important; }
     h2 { font-size: 1.6rem !important; font-weight: 700 !important; letter-spacing: -0.015em; margin-top: 1.75rem !important; }
     h3 { font-size: 1.25rem !important; font-weight: 700 !important; letter-spacing: -0.01em; margin-top: 1.75rem !important; margin-bottom: 0.4rem !important; }
     /* Subtítulos y captions: gris legible y más pequeños que los títulos */
     [data-testid="stCaptionContainer"],
-    [data-testid="stCaptionContainer"] p { color: #52525b !important; font-size: 0.92rem; line-height: 1.5; }
-    [data-testid="stCaptionContainer"] strong { color: #18181b; font-weight: 600; }
-    hr { border-color: #e4e4e7 !important; }
+    [data-testid="stCaptionContainer"] p { color: #000000 !important; font-size: 0.92rem; line-height: 1.5; }
+    [data-testid="stCaptionContainer"] strong { color: #000000; font-weight: 600; }
+    hr { border-color: #B4B9C3 !important; }
 
     /* Pestañas: subrayado fino en vez de la barra de Streamlit */
-    [data-baseweb="tab-list"] { gap: 4px; border-bottom: 1px solid #e4e4e7; }
-    button[data-baseweb="tab"] { font-weight: 500; color: #71717a; padding: 0.5rem 0.9rem; }
-    button[data-baseweb="tab"][aria-selected="true"] { color: #18181b; font-weight: 600; }
-    [data-baseweb="tab-highlight"] { background-color: #18181b !important; height: 2px !important; }
+    [data-baseweb="tab-list"] { gap: 4px; border-bottom: 1px solid #B4B9C3; }
+    button[data-baseweb="tab"] { font-weight: 500; color: #323232; padding: 0.5rem 0.9rem; }
+    button[data-baseweb="tab"][aria-selected="true"] { color: #000000; font-weight: 600; }
+    [data-baseweb="tab-highlight"] { background-color: #646ED2 !important; height: 2px !important; }
 
     /* Tarjetas, alertas, expanders, tablas y botones */
     [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) {
         border-radius: 12px;
-        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
     }
-    [data-testid="stAlert"] { border-radius: 10px; border: 1px solid #e4e4e7; }
-    [data-testid="stExpander"] { border: 1px solid #e4e4e7; border-radius: 10px; box-shadow: none; }
+    [data-testid="stAlert"] { border-radius: 10px; border: 1px solid #B4B9C3; }
+    [data-testid="stExpander"] { border: 1px solid #B4B9C3; border-radius: 10px; box-shadow: none; }
     [data-testid="stExpander"] summary p { font-weight: 600; }
-    [data-testid="stDataFrame"] { border: 1px solid #e4e4e7; border-radius: 10px; overflow: hidden; }
-    [data-testid="stBaseButton-secondary"] { border-radius: 8px; border-color: #d4d4d8; }
+    [data-testid="stDataFrame"] { border: 1px solid #B4B9C3; border-radius: 10px; overflow: hidden; }
+    [data-testid="stBaseButton-secondary"] { border-radius: 8px; border-color: #323232; }
 
     /* Look de tarjetas: fondo tenue, paneles blancos con borde y sombra suave */
-    .stApp { background: #f8fafc; }
-    [data-testid="stSidebar"] { background: #ffffff; border-right: 1px solid #e4e4e7; }
+    .stApp { background: #E6E6E6; }
+    [data-testid="stSidebar"] { background: #323232; border-right: none; }
+    [data-testid="stSidebar"], [data-testid="stSidebar"] * { color: #FFFFFF; }
+    [data-testid="stSidebar"] input, [data-testid="stSidebar"] [data-testid="stFileUploader"] section * { color: #000000; }
     [data-testid="stFileUploader"] section {
-        background: #ffffff;
-        border: 1px dashed #d4d4d8;
+        background: #E6E6E6;
+        border: 1px dashed #B4B9C3;
         border-radius: 12px;
     }
-    [data-testid="stFileUploader"] section:hover { border-color: #a1a1aa; }
+    [data-testid="stFileUploader"] section:hover { border-color: #323232; }
 
     /* Alertas sobrias: fondo blanco y acento de color en el borde izquierdo */
     [data-testid="stAlertContainer"] {
-        background: #ffffff;
-        border: 1px solid #e4e4e7;
-        border-left: 4px solid #71717a;
+        background: #E6E6E6;
+        border: 1px solid #B4B9C3;
+        border-left: 4px solid #323232;
         border-radius: 12px;
-        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
     }
     [data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) { border-left-color: #dc2626; }
     [data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) { border-left-color: #16a34a; }
     [data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) { border-left-color: #f59e0b; }
-    [data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]) { border-left-color: #a1a1aa; }
-    [data-testid="stAlertContainer"] p { color: #3f3f46; }
+    [data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]) { border-left-color: #B4B9C3; }
+    [data-testid="stAlertContainer"] p { color: #000000; }
 
     /* Botones: primario oscuro y secundarios como tarjetas */
     [data-testid="stBaseButton-primary"] {
-        background: #18181b;
-        border: 1px solid #18181b;
+        background: #646ED2;
+        border: 1px solid #646ED2;
+        color: #FFFFFF;
         border-radius: 10px;
         font-weight: 600;
     }
     [data-testid="stBaseButton-secondary"],
     [data-testid="stDownloadButton"] button {
-        background: #ffffff;
-        color: #18181b;
+        background: #E6E6E6;
+        color: #000000;
         border-radius: 10px;
-        border-color: #d4d4d8;
+        border-color: #323232;
         font-weight: 600;
         box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
     }
@@ -551,7 +554,7 @@ with tab_insights:
         "critical": ("", "Acción urgente", "#e03131", "#fff5f5"),
         "warning": ("", "Para revisar", "#f08c00", "#fff9db"),
         "ok": ("", "En orden", "#2f9e44", "#ebfbee"),
-        "info": ("", "Informativo", "#1c7ed6", "#e7f5ff"),
+        "info": ("", "Informativo", "#646ED2", "#B4B9C3"),
     }
 
     def _insight_card(insight):
@@ -572,10 +575,10 @@ with tab_insights:
             cursor: pointer;
             transition: box-shadow 0.15s ease;
         ">
-            <div style="font-size: 0.62rem; color: #868e96; text-transform: uppercase; letter-spacing: 0.5px;">
+            <div style="font-size: 0.62rem; color: #323232; text-transform: uppercase; letter-spacing: 0.5px;">
                 Pregunta {insight.question_number}
             </div>
-            <div style="font-weight: 600; color: #343a40; font-size: 0.82rem; line-height: 1.2; margin: 1px 0 4px;">
+            <div style="font-weight: 600; color: #000000; font-size: 0.82rem; line-height: 1.2; margin: 1px 0 4px;">
                 {card_title}
             </div>
             <div style="font-size: 0.72rem; color: {color}; font-weight: 600;">

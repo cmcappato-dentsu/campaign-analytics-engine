@@ -10,7 +10,7 @@ const STATUS_META: Record<InsightStatus, { icon: string; label: string; color: s
   critical: { icon: '🔴', label: 'Acción urgente', color: '#e03131', background: '#fff5f5' },
   warning: { icon: '🟡', label: 'Para revisar', color: '#f08c00', background: '#fff9db' },
   ok: { icon: '🟢', label: 'En orden', color: '#2f9e44', background: '#ebfbee' },
-  info: { icon: '🔵', label: 'Informativo', color: '#1c7ed6', background: '#e7f5ff' },
+  info: { icon: '🔵', label: 'Informativo', color: '#646ED2', background: '#B4B9C3' },
 }
 
 interface CpaInefficientRow {
