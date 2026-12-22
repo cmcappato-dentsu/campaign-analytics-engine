@@ -169,6 +169,25 @@ body {
   padding: 32px 40px 60px;
 }
 
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-logo {
+  height: 48px;
+  width: auto;
+}
+
+.sidebar-logo {
+  display: block;
+  width: 100%;
+  max-width: 200px;
+  height: auto;
+  margin: 0 auto 8px;
+}
+
 .title {
   font-size: 2rem;
   font-weight: 700;

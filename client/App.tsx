@@ -185,6 +185,7 @@ export default function App() {
   return (
     <div className="app">
       <aside className="sidebar">
+        <img src="/logo.png" alt="Logo de Miau" className="sidebar-logo" />
         <h2>Plataforma</h2>
         <label className="field-label" htmlFor="platform-select">Plataforma</label>
         <select
@@ -292,7 +293,10 @@ export default function App() {
       </aside>
 
       <main className="main">
-        <h1 className="title">Miau</h1>
+        <div className="title-row">
+          <img src="/logo.png" alt="" className="app-logo" aria-hidden="true" />
+          <h1 className="title">Miau</h1>
+        </div>
         <p className="subtitle">
           <strong>M</strong>arketing <strong>I</strong>ntelligence &amp;{' '}
           <strong>A</strong>utomated <strong>U</strong>nderstanding

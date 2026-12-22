@@ -21,6 +21,6 @@ data/input/*
 !data/input/.gitkeep
 
 AGENTS.md
-# Node / build output
+# Node dependencies and build output
 node_modules/
 dist/
