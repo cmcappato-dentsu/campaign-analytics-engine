@@ -1,4 +1,6 @@
 [theme]
+# Tema claro forzado: la barra de herramientas (con el menú de Settings) está oculta
+# en app.py, así que el usuario no puede cambiar a oscuro.
 base = "light"
 font = "sans serif"
 primaryColor = "#646ED2"
