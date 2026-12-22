@@ -214,8 +214,9 @@ st.html("""
     /* Tarjetas, alertas, expanders, tablas y botones */
     [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) {
         border-radius: 12px;
+        border: 1px solid #B4B9C3;
     }
-    [data-testid="stAlert"] { border-radius: 10px; border: 1px solid #B4B9C3; }
+    [data-testid="stAlert"] { border-radius: 10px; border: none; }
     [data-testid="stExpander"] { border: 1px solid #B4B9C3; border-radius: 10px; box-shadow: none; }
     [data-testid="stExpander"] summary p { font-weight: 600; }
     [data-testid="stDataFrame"] { border: 1px solid #B4B9C3; border-radius: 10px; overflow: hidden; }
@@ -233,17 +234,12 @@ st.html("""
     }
     [data-testid="stFileUploader"] section:hover { border-color: #323232; }
 
-    /* Alertas sobrias: fondo blanco y acento de color en el borde izquierdo */
+    /* Alertas: un solo borde de la paleta, sin acentos de color */
     [data-testid="stAlertContainer"] {
         background: #E6E6E6;
         border: 1px solid #B4B9C3;
-        border-left: 4px solid #323232;
         border-radius: 12px;
     }
-    [data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) { border-left-color: #dc2626; }
-    [data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) { border-left-color: #16a34a; }
-    [data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) { border-left-color: #f59e0b; }
-    [data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]) { border-left-color: #B4B9C3; }
     [data-testid="stAlertContainer"] p { color: #000000; }
 
     /* Botones: primario oscuro y secundarios como tarjetas */
