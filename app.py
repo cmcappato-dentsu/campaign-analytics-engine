@@ -1,5 +1,7 @@
 import streamlit as st
 import altair as alt
+import html as html_lib
+import math
 import os
 import pandas as pd
 from pathlib import Path
@@ -75,6 +77,56 @@ def build_template_csv() -> bytes:
         ",".join(TEMPLATE_EXAMPLE),
     ]
     return "\n".join(lines).encode("utf-8-sig")
+
+
+PAGE_SIZES = (10, 25, 50)
+
+
+def _shift_page(page_key: str, delta: int) -> None:
+    st.session_state[page_key] = st.session_state.get(page_key, 1) + delta
+
+
+def render_paginated_table(df: pd.DataFrame, key: str) -> None:
+    """Tabla HTML paginada: títulos en negrita y cuerpo en peso normal."""
+
+    size_key = f"{key}::size"
+    page_key = f"{key}::page"
+    size = st.selectbox("Filas por página", PAGE_SIZES, index=0, key=size_key)
+
+    total = len(df)
+    pages = max(1, math.ceil(total / size))
+    page = min(max(st.session_state.get(page_key, 1), 1), pages)
+    st.session_state[page_key] = page
+
+    start = (page - 1) * size
+    chunk = df.iloc[start:start + size]
+
+    head = "".join(f"<th>{html_lib.escape(str(col))}</th>" for col in df.columns)
+    body = "".join(
+        "<tr>"
+        + "".join(
+            f"<td>{html_lib.escape('' if pd.isna(value) else str(value))}</td>"
+            for value in row
+        )
+        + "</tr>"
+        for row in chunk.itertuples(index=False)
+    )
+    st.html(
+        '<div class="miau-table-wrap"><table class="miau-table">'
+        f"<thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>"
+    )
+
+    if pages > 1:
+        prev_col, info_col, next_col = st.columns([1, 2, 1])
+        prev_col.button(
+            "← Anterior", key=f"{key}::prev", disabled=page <= 1,
+            on_click=_shift_page, args=(page_key, -1),
+        )
+        info_col.markdown(f"Página {page} de {pages} · {total} filas")
+        next_col.button(
+            "Siguiente →", key=f"{key}::next", disabled=page >= pages,
+            on_click=_shift_page, args=(page_key, 1),
+        )
 
 
 ASSETS_DIR = Path(__file__).parent / "assets"
@@ -259,6 +311,12 @@ st.html("""
         font-weight: 600;
         box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
     }
+    /* Tablas paginadas: solo el título va en negrita */
+    .miau-table-wrap { overflow-x: auto; border: 1px solid #B4B9C3; border-radius: 10px; background: #E6E6E6; }
+    .miau-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; color: #000000; }
+    .miau-table th { font-weight: 700; text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid #B4B9C3; white-space: nowrap; }
+    .miau-table td { font-weight: 400; padding: 0.45rem 0.7rem; border-bottom: 1px solid #B4B9C3; white-space: nowrap; }
+    .miau-table tr:last-child td { border-bottom: none; }
     </style>
 """)
 with st.sidebar:
@@ -609,7 +667,7 @@ with tab_insights:
             expanded = not expanded
 
         if expanded:
-            st.dataframe(
+            render_paginated_table(
                 pd.DataFrame({
                     "Campaña": [row["campaign"] for row in remaining],
                     "CPA": [format_currency(row["cpa"]) for row in remaining],
@@ -617,8 +675,7 @@ with tab_insights:
                     "Conversiones": [format_integer(row["conversions"]) for row in remaining],
                     "Exceso estimado": [format_currency(row["excess_cost"]) for row in remaining],
                 }),
-                width="stretch",
-                hide_index=True,
+                key=f"{state_key}::remaining",
             )
 
     st.markdown("## Lectura rápida de la cuenta")
@@ -635,10 +692,9 @@ with tab_insights:
         col3.metric("Volumen insuficiente", elig_summary["insufficient_volume"])
         col4.metric("Gasto sin resultados", elig_summary["spend_no_results"])
 
-        st.dataframe(
+        render_paginated_table(
             eligibility_df[["campaign", "eligibility_status", "eligibility_reason", "is_eligible"]],
-            width="stretch",
-            hide_index=True,
+            key="elegibilidad",
         )
 
     # Tabla Objetivos vs performance actual
@@ -686,7 +742,7 @@ with tab_insights:
             "Compara lo real contra tus metas: \"en objetivo o mejor\" significa que la meta se cumple; "
             "\"fuera de objetivo\" significa que conviene revisarlo."
         )
-        st.dataframe(comparison, width="stretch", hide_index=True)
+        render_paginated_table(comparison, key="objetivos")
 
     summary_insights = [i for i in insights if i.question_number > 0]
 
@@ -937,11 +993,7 @@ with tab_campaigns:
     campaign_display = to_display_frame(
         campaign.sort_values("spend_usd", ascending=False)
     )
-    st.dataframe(
-        campaign_display,
-        width="stretch",
-        hide_index=True,
-    )
+    render_paginated_table(campaign_display, key="campanas")
     st.download_button(
         "Descargar campañas CSV",
         campaign_display.to_csv(index=False, sep=";").encode("utf-8-sig"),
@@ -952,7 +1004,7 @@ with tab_campaigns:
 with tab_daily:
     st.subheader("Detalle diario")
     daily_display = to_display_frame(daily)
-    st.dataframe(daily_display, width="stretch", hide_index=True)
+    render_paginated_table(daily_display, key="diario")
     st.download_button(
         "Descargar detalle CSV",
         daily_display.to_csv(index=False, sep=";").encode("utf-8-sig"),
