@@ -170,8 +170,8 @@ st.html("""
         flex-shrink: 0;
         margin-top: auto;
         padding-block: 0.75rem;
-        border-top: 1px solid #B4B9C3;
-        background: #323232;
+        border-top: 1px solid #323232;
+        background: #B4B9C3;
         isolation: isolate;
     }
     /* Chrome de Streamlit: barra superior, menú y decoración */
@@ -191,13 +191,19 @@ st.html("""
     .block-container { padding-top: 2.5rem; }
     h1, h2, h3 { text-transform: uppercase; }
     h1 { font-size: 2.5rem !important; font-weight: 750 !important; letter-spacing: -0.025em; line-height: 1.1 !important; }
-    h2 { font-size: 1.6rem !important; font-weight: 700 !important; letter-spacing: -0.015em; margin-top: 1.75rem !important; }
-    h3 { font-size: 1.25rem !important; font-weight: 700 !important; letter-spacing: -0.01em; margin-top: 1.75rem !important; margin-bottom: 0.4rem !important; }
+    h2 { font-size: 1.6rem !important; font-weight: 700 !important; letter-spacing: -0.015em; margin-top: 1rem !important; }
+    h3 { font-size: 1.25rem !important; font-weight: 700 !important; letter-spacing: -0.01em; margin-top: 1rem !important; margin-bottom: 0.4rem !important; }
+    /* Texto de cuerpo un punto más chico: Verdana se ve grande a 1rem */
+    [data-testid="stMarkdownContainer"],
+    [data-testid="stWidgetLabel"] p,
+    [data-testid="stSelectbox"] div[data-baseweb="select"] { font-size: 0.94rem; }
     /* Subtítulos y captions: gris legible y más pequeños que los títulos */
     [data-testid="stCaptionContainer"],
     [data-testid="stCaptionContainer"] p { color: #000000 !important; font-size: 0.92rem; line-height: 1.5; }
     [data-testid="stCaptionContainer"] strong { color: #000000; font-weight: 600; }
-    hr { border-color: #B4B9C3 !important; }
+    hr { border-color: #B4B9C3 !important; margin: 0 !important; }
+    /* Separadores más compactos que el margen por defecto de st.divider */
+    [data-testid="stDivider"] { margin: 0.6rem 0 !important; }
 
     /* Pestañas: subrayado fino en vez de la barra de Streamlit */
     [data-baseweb="tab-list"] { gap: 4px; border-bottom: 1px solid #B4B9C3; }
@@ -217,8 +223,8 @@ st.html("""
 
     /* Look de tarjetas: fondo tenue, paneles blancos con borde y sombra suave */
     .stApp { background: #E6E6E6; }
-    [data-testid="stSidebar"] { background: #323232; border-right: none; }
-    [data-testid="stSidebar"], [data-testid="stSidebar"] * { color: #FFFFFF; }
+    [data-testid="stSidebar"] { background: #B4B9C3; border-right: 1px solid #323232; }
+    [data-testid="stSidebar"], [data-testid="stSidebar"] * { color: #000000; }
     [data-testid="stSidebar"] input, [data-testid="stSidebar"] [data-testid="stFileUploader"] section * { color: #000000; }
     [data-testid="stFileUploader"] section {
         background: #E6E6E6;
