@@ -8,7 +8,7 @@ import pandas as pd
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from dotenv import load_dotenv
-from streamlit_shadcn_ui import badge, metric_card
+from streamlit_shadcn_ui import metric_card
 
 # Cargar variables de entorno desde .env
 load_dotenv()
@@ -298,14 +298,14 @@ st.html("""
     h1, h2, h3 { text-transform: uppercase; }
     h1 { font-size: 2.5rem !important; font-weight: 750 !important; letter-spacing: -0.025em; line-height: 1.1 !important; }
     h2 { font-size: 1.6rem !important; font-weight: 700 !important; letter-spacing: -0.015em; margin-top: 1rem !important; }
-    h3 { font-size: 1.25rem !important; font-weight: 700 !important; letter-spacing: -0.01em; margin-top: 1rem !important; margin-bottom: 0.4rem !important; }
-    /* Texto de cuerpo un punto más chico: Verdana se ve grande a 1rem */
+    h3 { font-size: 18px !important; font-weight: 700 !important; letter-spacing: -0.01em; margin-top: 1rem !important; margin-bottom: 0.4rem !important; }
+    /* Texto de cuerpo: 12px */
     [data-testid="stMarkdownContainer"],
     [data-testid="stWidgetLabel"] p,
-    [data-testid="stSelectbox"] div[data-baseweb="select"] { font-size: 0.94rem; }
+    [data-testid="stSelectbox"] div[data-baseweb="select"] { font-size: 12px; }
     /* Subtítulos y captions: gris legible y más pequeños que los títulos */
     [data-testid="stCaptionContainer"],
-    [data-testid="stCaptionContainer"] p { color: #000000 !important; font-size: 0.92rem; line-height: 1.5; }
+    [data-testid="stCaptionContainer"] p { color: #000000 !important; font-size: 16px; line-height: 1.5; }
     [data-testid="stCaptionContainer"] strong { color: #000000; font-weight: 600; }
     hr { border-color: #B4B9C3 !important; margin: 0 !important; }
     /* Separadores más compactos que el margen por defecto de st.divider */
@@ -814,14 +814,8 @@ with tab_insights:
 
     # Renderizar insights (7 preguntas) como tarjetas con título amigable
     st.markdown("### Detalle pregunta por pregunta")
-    status_badge_variant = {
-        "critical": "destructive",
-        "warning": "secondary",
-        "ok": "default",
-        "info": "outline",
-    }
     for insight in insights:
-        icon, label, _color, _background = status_meta.get(
+        _icon, label, color, _background = status_meta.get(
             insight.status, status_meta["info"]
         )
         card_title = insight.title or insight.question
@@ -829,10 +823,11 @@ with tab_insights:
         st.markdown(f'<div id="{anchor}"></div>', unsafe_allow_html=True)
         with st.container(border=True):
             st.markdown(f"**{insight.question_number}. {card_title}**")
-            badge(
-                label,
-                variant=status_badge_variant.get(insight.status, "outline"),
-                key=f"insight-badge-{insight.question_number}",
+            st.markdown(
+                f'<span style="display: inline-block; background-color: {color}; color: #FFFFFF; '
+                'border-radius: 999px; padding: 2px 12px; font-size: 14px; font-weight: 600;">'
+                f"{label}</span>",
+                unsafe_allow_html=True,
             )
             st.markdown(insight.answer)
             if insight.question_number == 3:
