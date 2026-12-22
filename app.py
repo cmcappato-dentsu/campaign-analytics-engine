@@ -341,7 +341,7 @@ st.html("""
 
     /* Alertas: un solo borde de la paleta, sin acentos de color */
     [data-testid="stAlertContainer"] {
-        background: #E6E6E6;
+        background: #FFFFFF;
         border: 1px solid #B4B9C3;
         border-radius: 12px;
     }
