@@ -670,7 +670,7 @@ with tab_insights:
         "critical": ("", "Acción urgente", "#e03131", "#fff5f5"),
         "warning": ("", "Para revisar", "#f08c00", "#fff9db"),
         "ok": ("", "En orden", "#2f9e44", "#ebfbee"),
-        "info": ("", "Informativo", "#646ED2", "#B4B9C3"),
+        "info": ("", "Informativo", "#646ED2", "#FFFFFF"),
     }
 
     def _insight_card(insight):
@@ -691,13 +691,13 @@ with tab_insights:
             cursor: pointer;
             transition: box-shadow 0.15s ease;
         ">
-            <div style="font-size: 0.62rem; color: #323232; text-transform: uppercase; letter-spacing: 0.5px;">
+            <div style="font-size: 0.58rem; color: #323232; text-transform: uppercase; letter-spacing: 0.5px;">
                 Pregunta {insight.question_number}
             </div>
-            <div style="font-weight: 600; color: #000000; font-size: 0.82rem; line-height: 1.2; margin: 1px 0 4px;">
+            <div style="font-weight: 600; color: #000000; font-size: 0.77rem; line-height: 1.2; margin: 1px 0 4px;">
                 {card_title}
             </div>
-            <div style="font-size: 0.72rem; color: {color}; font-weight: 600;">
+            <div style="font-size: 0.68rem; color: {color}; font-weight: 600;">
                 {label}
             </div>
         </div>
