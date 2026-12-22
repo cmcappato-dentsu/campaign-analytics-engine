@@ -8,7 +8,7 @@ import pandas as pd
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from dotenv import load_dotenv
-from streamlit_shadcn_ui import badge, metric_card
+from streamlit_shadcn_ui import metric_card
 
 # Cargar variables de entorno desde .env
 load_dotenv()
@@ -814,14 +814,8 @@ with tab_insights:
 
     # Renderizar insights (7 preguntas) como tarjetas con título amigable
     st.markdown("### Detalle pregunta por pregunta")
-    status_badge_variant = {
-        "critical": "destructive",
-        "warning": "secondary",
-        "ok": "default",
-        "info": "outline",
-    }
     for insight in insights:
-        icon, label, _color, _background = status_meta.get(
+        _icon, label, color, _background = status_meta.get(
             insight.status, status_meta["info"]
         )
         card_title = insight.title or insight.question
@@ -829,10 +823,11 @@ with tab_insights:
         st.markdown(f'<div id="{anchor}"></div>', unsafe_allow_html=True)
         with st.container(border=True):
             st.markdown(f"**{insight.question_number}. {card_title}**")
-            badge(
-                label,
-                variant=status_badge_variant.get(insight.status, "outline"),
-                key=f"insight-badge-{insight.question_number}",
+            st.markdown(
+                f'<span style="display: inline-block; background-color: {color}; color: #FFFFFF; '
+                'border-radius: 999px; padding: 2px 12px; font-size: 0.78rem; font-weight: 600;">'
+                f"{label}</span>",
+                unsafe_allow_html=True,
             )
             st.markdown(insight.answer)
             if insight.question_number == 3:
