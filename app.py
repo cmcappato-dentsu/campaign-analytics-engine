@@ -281,7 +281,8 @@ st.html("""
     }
     /* Chrome de Streamlit: barra superior, menú y decoración */
     [data-testid="stHeader"] { background: transparent; }
-    [data-testid="stToolbar"],
+    /* Se oculta el menú (Settings incluido) pero no stToolbar: ahí vive el botón para reabrir la barra lateral */
+    [data-testid="stMainMenu"],
     [data-testid="stAppDeployButton"],
     [data-testid="stDecoration"],
     [data-testid="stStatusWidget"] { display: none !important; }
