@@ -171,7 +171,7 @@ st.html("""
         margin-top: auto;
         padding-block: 0.75rem;
         border-top: 1px solid #B4B9C3;
-        background: #323232;
+        background: #E6E6E6;
         isolation: isolate;
     }
     /* Chrome de Streamlit: barra superior, menú y decoración */
@@ -217,8 +217,8 @@ st.html("""
 
     /* Look de tarjetas: fondo tenue, paneles blancos con borde y sombra suave */
     .stApp { background: #E6E6E6; }
-    [data-testid="stSidebar"] { background: #323232; border-right: none; }
-    [data-testid="stSidebar"], [data-testid="stSidebar"] * { color: #FFFFFF; }
+    [data-testid="stSidebar"] { background: #E6E6E6; border-right: 1px solid #B4B9C3; }
+    [data-testid="stSidebar"], [data-testid="stSidebar"] * { color: #000000; }
     [data-testid="stSidebar"] input, [data-testid="stSidebar"] [data-testid="stFileUploader"] section * { color: #000000; }
     [data-testid="stFileUploader"] section {
         background: #E6E6E6;
