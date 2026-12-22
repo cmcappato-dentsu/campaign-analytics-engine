@@ -3,7 +3,7 @@ import pandas as pd
 
 
 def remove_summary_rows(df):
-    """Elimina las filas de totales que agrega Google Ads al final del reporte.
+    """Elimina las filas de totales que agrega Google Search al final del reporte.
 
     La etiqueta ("Total: Cuenta", "Total: Búsqueda", "Total: Account", etc.)
     puede aparecer en la columna de campaña o en la primera columna del
@@ -162,7 +162,7 @@ def clean_report(df):
     return df.reset_index(drop=True)
 
 
-def clean_google_ads_report(df):
+def clean_google_search_report(df):
     """Compatibilidad para el nombre histórico del limpiador."""
 
     return clean_report(df)

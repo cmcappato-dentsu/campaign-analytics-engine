@@ -1,4 +1,4 @@
-"""Adaptador para reportes exportados desde Google Ads."""
+"""Adaptador para reportes exportados desde Google Search."""
 
 import csv
 import io
@@ -11,8 +11,8 @@ import pandas as pd
 from config.constants import REQUIRED_COLUMNS
 
 
-SOURCE_ID = "google_ads"
-DISPLAY_NAME = "Google Ads"
+SOURCE_ID = "google_search"
+DISPLAY_NAME = "Google Search"
 SUPPORTED_EXTENSIONS = (".csv", ".xlsx", ".xls")
 DEFAULT_HEADER_SKIPROWS = None
 
