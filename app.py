@@ -338,10 +338,12 @@ st.html("""
         border-radius: 12px;
     }
     [data-testid="stFileUploader"] section:hover { border-color: #323232; }
+    /* Archivo cargado: el ícono de tipo tenía fondo negro y, con texto negro, quedaba invisible */
+    [data-testid="stFileChip"] > div:first-child { background: #E6E6E6; color: #000000; }
 
     /* Alertas: un solo borde de la paleta, sin acentos de color */
     [data-testid="stAlertContainer"] {
-        background: #E6E6E6;
+        background: #FFFFFF;
         border: 1px solid #B4B9C3;
         border-radius: 12px;
     }
