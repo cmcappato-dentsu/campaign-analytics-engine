@@ -826,3 +826,17 @@ def test_top_campaigns_renders_combined_table():
     ) in text
     assert "| **A** | USD 600,00 | 60,0% | 30 | 30,0% |" in text
     assert "| **B** | USD 300,00 | 30,0% | 60 | 60,0% |" in text
+
+def test_top_campaigns_escapes_pipes_in_campaign_names():
+    df_campaign = _campaign_frame([
+        {"campaign": "Marca | Search | ES", "spend_usd": 600.0, "conversions": 30.0},
+        {"campaign": "B", "spend_usd": 400.0, "conversions": 70.0},
+    ])
+
+    text = generate_top_campaigns_summary(df_campaign, top_n=2)
+
+    assert "| **Marca \\| Search \\| ES** | USD 600,00 | 60,0% | 30 | 30,0% |" in text
+    for line in text.splitlines():
+        if line.startswith("| **"):
+            assert line.count("|") - line.count("\\|") == 6
+

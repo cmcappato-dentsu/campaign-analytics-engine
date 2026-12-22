@@ -18,7 +18,7 @@ def test_iso_dates_are_not_parsed_as_day_first():
     assert result.loc[1, "date"] == pd.Timestamp("2026-08-01")
 
 
-def test_google_ads_thousands_separators_are_cleaned():
+def test_google_search_thousands_separators_are_cleaned():
     df = pd.DataFrame({
         "clicks": ["2,877"],
         "impressions": ["10,000"],

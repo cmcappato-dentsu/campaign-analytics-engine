@@ -1,6 +1,6 @@
 """Compatibilidad para el antiguo punto de entrada de aliases."""
 
-from src.sources.google_ads import (
+from src.sources.google_search import (
     COLUMN_ALIASES,
     normalize_column_name,
     rename_columns_to_canonical,

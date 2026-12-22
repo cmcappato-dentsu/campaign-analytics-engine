@@ -48,8 +48,8 @@ def test_english_columns_are_mapped():
 def test_sources_are_exposed_through_registry():
     sources = available_sources()
 
-    assert "google_ads" in sources
-    assert sources["google_ads"].label == "Google Ads"
+    assert "google_search" in sources
+    assert sources["google_search"].label == "Google Search"
 
 
 def test_loader_maps_spanish_search_lost_share_aliases(tmp_path):
@@ -65,7 +65,7 @@ def test_loader_maps_spanish_search_lost_share_aliases(tmp_path):
         encoding="utf-8",
     )
 
-    result = load_report(str(report), source="google_ads")
+    result = load_report(str(report), source="google_search")
 
     assert "lost_is_budget" in result.columns
     assert "lost_is_rank" in result.columns
@@ -82,7 +82,7 @@ def test_generic_loader_can_use_registered_source(tmp_path):
         encoding="utf-8",
     )
 
-    result = load_report(str(report), source="google_ads")
+    result = load_report(str(report), source="google_search")
 
     assert len(result) > 0
     assert {"date", "campaign", "spend"}.issubset(result.columns)
@@ -96,7 +96,7 @@ def test_loader_detects_header_without_preamble(tmp_path):
         encoding="utf-8",
     )
 
-    result = load_report(str(report), source="google_ads")
+    result = load_report(str(report), source="google_search")
 
     assert list(result.columns)[0] == "date"
     assert len(result) == 1
@@ -112,7 +112,7 @@ def test_loader_skips_title_and_date_range_preamble(tmp_path):
         encoding="utf-8",
     )
 
-    result = load_report(str(report), source="google_ads")
+    result = load_report(str(report), source="google_search")
 
     assert list(result.columns)[0] == "date"
     assert len(result) == 1
@@ -136,7 +136,7 @@ def test_loader_unwraps_rows_quoted_as_a_single_field(tmp_path):
         encoding="utf-8",
     )
 
-    result = load_report(str(report), source="google_ads")
+    result = load_report(str(report), source="google_search")
 
     assert len(result) == 2
     assert result.loc[0, "campaign"] == "Campaign A"
@@ -149,7 +149,7 @@ def test_loader_reports_when_header_cannot_be_found(tmp_path):
     report.write_text("foo,bar\n1,2\n", encoding="utf-8")
 
     try:
-        load_report(str(report), source="google_ads")
+        load_report(str(report), source="google_search")
     except ValueError as error:
         assert "encabezados" in str(error)
     else:
@@ -157,7 +157,7 @@ def test_loader_reports_when_header_cannot_be_found(tmp_path):
 
 
 def test_loader_reads_xlsx_report_with_title_rows(tmp_path):
-    report = tmp_path / "google_ads.xlsx"
+    report = tmp_path / "google_search.xlsx"
     pd.DataFrame([
         ["Informe de campañas", None, None, None, None, None],
         ["1 de enero de 2026 - 31 de enero de 2026", None, None, None, None, None],
@@ -165,7 +165,7 @@ def test_loader_reads_xlsx_report_with_title_rows(tmp_path):
         ["2026-01-01", "Campaign A", 1000, 100, 5, 200],
     ]).to_excel(report, header=False, index=False)
 
-    result = load_report(str(report), source="google_ads")
+    result = load_report(str(report), source="google_search")
 
     assert len(result) == 1
     assert result.loc[0, "campaign"] == "Campaign A"
