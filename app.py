@@ -3,6 +3,7 @@ import altair as alt
 import html as html_lib
 import math
 import os
+import re
 import pandas as pd
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -80,6 +81,43 @@ def build_template_csv() -> bytes:
 
 
 PAGE_SIZES = (10, 25, 50)
+SORT_NONE = "Sin orden"
+_EMPTY_CELLS = {"", "—", "nan", "None"}
+_DATE_CELL = re.compile(r"^\d{2}/\d{2}/\d{4}$")
+_NUMBER_CELL = re.compile(r"^(?:USD\s*)?([+-]?\d[\d.,]*)\s*(%|×|x)?$")
+
+
+def _sort_key(value) -> tuple:
+    """Clave de orden para celdas ya formateadas (montos, porcentajes, fechas, texto)."""
+
+    text = "" if pd.isna(value) else str(value).strip()
+    if text in _EMPTY_CELLS:
+        return (2, 0.0, "")
+    if _DATE_CELL.match(text):
+        day, month, year = text.split("/")
+        return (0, float(int(year) * 10000 + int(month) * 100 + int(day)), "")
+    match = _NUMBER_CELL.match(text)
+    if match:
+        number = match.group(1)
+        if "," in number:
+            number = number.replace(".", "").replace(",", ".")
+        elif re.fullmatch(r"[+-]?\d{1,3}(\.\d{3})+", number):
+            number = number.replace(".", "")
+        try:
+            return (0, float(number), "")
+        except ValueError:
+            pass
+    return (1, 0.0, text.lower())
+
+
+def _sorted_positions(values: list, descending: bool) -> list[int]:
+    """Posiciones ordenadas; las celdas vacías van siempre al final."""
+
+    keyed = [(_sort_key(value), position) for position, value in enumerate(values)]
+    filled = [item for item in keyed if item[0][0] != 2]
+    empty = [item for item in keyed if item[0][0] == 2]
+    filled.sort(key=lambda item: item[0], reverse=descending)
+    return [position for _, position in filled + empty]
 
 
 def _shift_page(page_key: str, delta: int) -> None:
@@ -87,11 +125,26 @@ def _shift_page(page_key: str, delta: int) -> None:
 
 
 def render_paginated_table(df: pd.DataFrame, key: str) -> None:
-    """Tabla HTML paginada: títulos en negrita y cuerpo en peso normal."""
+    """Tabla HTML paginada y ordenable: títulos en negrita, cuerpo en peso normal."""
 
     size_key = f"{key}::size"
     page_key = f"{key}::page"
-    size = st.selectbox("Filas por página", PAGE_SIZES, index=0, key=size_key)
+    sort_key = f"{key}::sort"
+    direction_key = f"{key}::direction"
+
+    size_col, sort_col, direction_col = st.columns([1, 2, 1])
+    size = size_col.selectbox("Filas por página", PAGE_SIZES, index=0, key=size_key)
+    column = sort_col.selectbox("Ordenar por", [SORT_NONE, *df.columns], key=sort_key)
+    direction = direction_col.selectbox(
+        "Sentido", ["Ascendente", "Descendente"], key=direction_key,
+        disabled=column == SORT_NONE,
+    )
+
+    if column != SORT_NONE:
+        positions = _sorted_positions(
+            df[column].tolist(), descending=direction == "Descendente"
+        )
+        df = df.iloc[positions]
 
     total = len(df)
     pages = max(1, math.ceil(total / size))
