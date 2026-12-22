@@ -47,17 +47,6 @@ class CampaignInsight:
     chart_type: str | None = None
 
 
-def _md_cell(value) -> str:
-    """Escapa un valor para usarlo dentro de una celda de tabla Markdown.
-
-    Los nombres de campaña pueden contener "|" (es parte de la nomenclatura),
-    y en Markdown eso cierra la celda y corre las columnas. Se escapa como "\\|"
-    para que se muestre el carácter sin romper la tabla. El dato original no cambia.
-    """
-    text = str(value).replace("\r", " ").replace("\n", " ")
-    return text.replace("|", "\\|")
-
-
 def format_currency(value: float, currency: str = "USD") -> str:
     """Formatea moneda con separador de miles siempre.
 
@@ -169,7 +158,7 @@ def generate_top_campaigns_summary(
         spend_share = spend / spend_total if spend_total > 0 else 0
         conv_share = conversions / conv_total if conv_total > 0 else 0
         lines.append(
-            f"| **{_md_cell(campaign)}** | {format_currency(spend)} | "
+            f"| **{campaign}** | {format_currency(spend)} | "
             f"{format_percentage(spend_share)} | {format_number(conversions)} | "
             f"{format_percentage(conv_share)} |"
         )
@@ -567,7 +556,7 @@ def generate_wasted_budget_insight(
             labels = _display_network_labels(df_daily, finding.campaign)
             metrics = display_metrics.get(finding.campaign)
 
-            network_text = ", ".join(_md_cell(label) for label in labels) if labels else "—"
+            network_text = ", ".join(labels) if labels else "—"
 
             if metrics is None:
                 spend_value = -1.0
@@ -584,7 +573,7 @@ def generate_wasted_budget_insight(
                     result_text = f"{format_number(metrics['conversions'])} conversiones"
 
             row_text = (
-                f"| **{_md_cell(finding.campaign)}** | {network_text} | {spend_text} | {result_text} |"
+                f"| **{finding.campaign}** | {network_text} | {spend_text} | {result_text} |"
             )
             display_rows.append((spend_value, row_text))
 
@@ -654,7 +643,7 @@ def generate_wasted_budget_insight(
             lines.append("| --- | --- | --- | --- | --- |")
             for row in cpa_inefficient[:INEFFICIENCY_TABLE_LIMIT]:
                 lines.append(
-                    f"| **{_md_cell(row['campaign'])}** | {format_currency(row['cpa'])} | "
+                    f"| **{row['campaign']}** | {format_currency(row['cpa'])} | "
                     f"{row['ratio']:.1f}× | {format_number(row['conversions'])} | "
                     f"{format_currency(row['excess_cost'])} |"
                 )
@@ -681,7 +670,7 @@ def generate_wasted_budget_insight(
             )
             for row in ordered_network_inefficient[:INEFFICIENCY_TABLE_LIMIT]:
                 lines.append(
-                    f"| **{_md_cell(row['campaign'])}** | {_md_cell(row['network'])} | "
+                    f"| **{row['campaign']}** | {row['network']} | "
                     f"{format_currency(row['cpa'])} | {format_currency(row['campaign_cpa'])} | "
                     f"{format_currency(row['spend'])} |"
                 )
@@ -775,7 +764,7 @@ def generate_budget_visibility_insight(
     lines.append("| --- | --- | --- | --- |")
     for row in ordered:
         lines.append(
-            f"| **{_md_cell(row['campaign'])}** | {format_percentage(row['lost_share'])} | "
+            f"| **{row['campaign']}** | {format_percentage(row['lost_share'])} | "
             f"{format_currency(row['spend'])} | "
             f"{format_currency(row['estimated_upside'])} |"
         )
@@ -874,7 +863,7 @@ def _campaign_row_text(row: dict) -> str:
     """Fila de la tabla de clics vs conversiones."""
 
     return (
-        f"| **{_md_cell(row['campaign'])}** | {format_number(row['clicks'])} | "
+        f"| **{row['campaign']}** | {format_number(row['clicks'])} | "
         f"{_conversions_text(row['conversions'])} | {_rate_text(row['cvr'])} |"
     )
 
@@ -1168,7 +1157,7 @@ def _cpa_vs_reference_lines(
     ]
     for item in rows:
         lines.append(
-            f"| **{_md_cell(item['campaign'])}** | {format_currency(item['cpa'])} | "
+            f"| **{item['campaign']}** | {format_currency(item['cpa'])} | "
             f"{format_currency(item['reference'])} | "
             f"{_signed_percentage(item['variation'])} | "
             f"{format_number(item['conversions'])} | "
@@ -1215,7 +1204,7 @@ def generate_insufficient_data_insight(
         clicks = row.get("clicks", None)
         spend = row.get("spend_usd", None)
         lines.append(
-            f"| **{_md_cell(row['campaign'])}** | {status} | {active_days} | "
+            f"| **{row['campaign']}** | {status} | {active_days} | "
             f"{format_number(clicks)} | {format_currency(spend)} |"
         )
 
@@ -1457,7 +1446,7 @@ def generate_top_findings_summary(
         )
 
         lines.append(
-            f"| {index} | {icon} | **{_md_cell(finding.campaign)}** | "
+            f"| {index} | {icon} | **{finding.campaign}** | "
             f"{_finding_label(finding, metric_key)} | {real_text} | "
             f"{reference_text} | {variation_text} | "
             f"{_action_for_finding(finding)} |"

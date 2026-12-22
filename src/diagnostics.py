@@ -1,4 +1,4 @@
-"""Reglas de diagnóstico para campañas de Google Search."""
+"""Reglas de diagnóstico para campañas de Google Ads."""
 
 import pandas as pd
 import numpy as np
