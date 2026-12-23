@@ -346,7 +346,7 @@ st.html("""
     [data-testid="stSidebar"] [data-testid="stFileChip"] div,
     [data-testid="stSidebar"] button p,
     [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] { font-size: 12px; }
-    [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { font-size: 16px; }
+    [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { font-size: 14px; }
 
     /* Alertas: un solo borde de la paleta, sin acentos de color */
     [data-testid="stAlertContainer"] {
