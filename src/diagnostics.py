@@ -81,6 +81,46 @@ def check_display_in_search(df_campaign: pd.DataFrame) -> list[DiagnosticFinding
     return findings
 
 
+QUARTILE_LABELS = ("Q1", "Q2", "Q3", "Q4")  # Q1 = mayor volumen
+
+
+def _ensure_quartile_column(df: pd.DataFrame) -> pd.DataFrame:
+    """Garantiza la columna ``quartile`` (Q1 = mayor volumen) antes de filtrar.
+
+    Si el histórico ya trae ``quartile`` se respeta. Si no, se calcula por
+    campaña a partir del volumen total (gasto en USD, o clics como respaldo).
+    Se usa ranking por percentil en lugar de ``pd.qcut`` para que funcione
+    también con pocas campañas, donde qcut fallaría o perdería etiquetas.
+    """
+    if "quartile" in df.columns:
+        return df
+
+    volume_column = next(
+        (column for column in ("spend_usd", "clicks") if column in df.columns),
+        None,
+    )
+    if volume_column is None:
+        raise ValueError(
+            "No es posible segmentar por cuartil: el histórico no tiene columna "
+            "'quartile' ni una métrica de volumen ('spend_usd' o 'clicks')."
+        )
+
+    volume = df.groupby("campaign")[volume_column].sum()
+    percentile = volume.rank(pct=True, method="first")
+    labels = pd.Series(
+        np.select(
+            [percentile > 0.75, percentile > 0.50, percentile > 0.25],
+            ["Q1", "Q2", "Q3"],
+            default="Q4",
+        ),
+        index=percentile.index,
+    )
+
+    df = df.copy()
+    df["quartile"] = df["campaign"].map(labels)
+    return df
+
+
 def calculate_benchmark(
     df_history: pd.DataFrame, window: int = 4, quartile_segment: str | None = None
 ) -> pd.DataFrame:
@@ -112,6 +152,12 @@ def calculate_benchmark(
 
     # Si se especifica segmento de cuartil, filtrar por ese segmento
     if quartile_segment is not None:
+        if quartile_segment not in QUARTILE_LABELS:
+            raise ValueError(
+                f"Segmento de cuartil inválido: {quartile_segment!r}. "
+                f"Valores admitidos: {', '.join(QUARTILE_LABELS)}."
+            )
+        df = _ensure_quartile_column(df)
         df = df[df["quartile"] == quartile_segment].copy()
 
     results = []
@@ -338,21 +384,25 @@ def _check_persistence_and_add(
     metric: str,
 ):
     """Helper para métricas con umbral bilateral (CTR sobre/por debajo del benchmark)."""
+    # El nombre de la campaña se pasa como argumento de format, nunca dentro
+    # de la plantilla: un nombre con llaves ("{x}") rompería .format().
     if variation > threshold:
         _add_finding_if_persistent(
             findings, campaign, current, benchmark, variation,
             rule_id_high, name_high,
-            f"El CTR subió {variation:.0%} en {campaign} ({benchmark:.2f} → {current:.2f}). "
-            f"Mayor interacción de lo habitual.",
-            persistence_df, metric
+            "El CTR subió {:.0%} en {} ({:.2f} → {:.2f}). "
+            "Mayor interacción de lo habitual.",
+            persistence_df, metric,
+            message_args=(variation, campaign, benchmark, current),
         )
     elif variation < -threshold:
         _add_finding_if_persistent(
             findings, campaign, current, benchmark, variation,
             rule_id_low, name_low,
-            f"El CTR bajó {abs(variation):.0%} en {campaign} ({benchmark:.2f} → {current:.2f}). "
-            f"Menor interacción de lo habitual.",
-            persistence_df, metric
+            "El CTR bajó {:.0%} en {} ({:.2f} → {:.2f}). "
+            "Menor interacción de lo habitual.",
+            persistence_df, metric,
+            message_args=(abs(variation), campaign, benchmark, current),
         )
 
 
@@ -367,8 +417,13 @@ def _add_finding_if_persistent(
     message_template: str,
     persistence_df: pd.DataFrame | None,
     metric: str,
+    message_args: tuple | None = None,
 ):
-    """Añade hallazgo solo si cumple persistencia (≥2 períodos) o es outlier crítico."""
+    """Añade hallazgo solo si cumple persistencia (≥2 períodos) o es outlier crítico.
+
+    ``message_template`` se formatea con ``message_args``; por defecto,
+    ``(variation, benchmark, current)``.
+    """
     persistence_count = 1
 
     if persistence_df is not None and not persistence_df.empty:
@@ -394,7 +449,9 @@ def _add_finding_if_persistent(
             rule_id=rule_id,
             rule_name=name,
             severity=severity,
-            message=message_template.format(variation, benchmark, current),
+            message=message_template.format(
+                *(message_args if message_args is not None else (variation, benchmark, current))
+            ),
             metric_value=current,
             benchmark_value=benchmark,
             variation_pct=variation,

@@ -57,7 +57,6 @@ def evaluate_eligibility(
 
     df = df_campaign.copy()
     total_spend = df["spend_usd"].sum()
-    total_clicks = df["clicks"].sum()
 
     if spend_threshold_no_results is None:
         unique_days = df_daily["date"].nunique()
