@@ -1,11 +1,41 @@
 """Cliente LLM para generación de narrativas - Groq (cloud) y fallback sin IA."""
 
+import hashlib
 import os
 from typing import Optional, Literal
 from abc import ABC, abstractmethod
 
 
 LLMProvider = Literal["groq"]
+
+
+# Modelo que respondió en la última detección, indexado por un hash de la
+# API key (la key en claro no se guarda). Evita repetir las pruebas de
+# detección en cada análisis, porque cada cliente se crea de nuevo.
+_WORKING_MODEL_CACHE: dict[str, str] = {}
+
+
+def _cache_key(api_key: str | None) -> str | None:
+    if not api_key:
+        return None
+    return hashlib.sha256(api_key.encode("utf-8")).hexdigest()
+
+
+def _recall_working_model(api_key: str | None) -> str | None:
+    key = _cache_key(api_key)
+    return _WORKING_MODEL_CACHE.get(key) if key else None
+
+
+def _remember_working_model(api_key: str | None, model: str) -> None:
+    key = _cache_key(api_key)
+    if key:
+        _WORKING_MODEL_CACHE[key] = model
+
+
+def _forget_working_model(api_key: str | None) -> None:
+    key = _cache_key(api_key)
+    if key:
+        _WORKING_MODEL_CACHE.pop(key, None)
 
 
 class BaseLLMClient(ABC):
@@ -24,11 +54,12 @@ class GroqClient(BaseLLMClient):
     """Cliente para Groq API (cloud, gratis, ultra-rápido)."""
     
     # Modelos a probar en orden de preferencia (actualizados para Groq 2026)
+    # Solo modelos generativos. Los de moderación (prompt-guard) devuelven un
+    # score, no texto, así que no sirven para la narrativa.
     MODEL_CANDIDATES = [
         "openai/gpt-oss-20b",      # Rápido, 20B params
-        "qwen/qwen3.8-27b",        # Buena calidad, 27B params  
+        "qwen/qwen3.8-27b",        # Buena calidad, 27B params
         "allam-2-7b",              # Ligero, 7B params
-        "meta-llama/llama-prompt-guard-2-86m",  # Fallback: moderación (no generativo)
     ]
     
     def __init__(
@@ -56,6 +87,12 @@ class GroqClient(BaseLLMClient):
     def is_available(self) -> bool:
         if self._available is not None:
             return self._available
+
+        cached_model = _recall_working_model(self.api_key)
+        if cached_model:
+            self._working_model = cached_model
+            self._available = True
+            return True
         
         if not self.api_key:
             self._available = False
@@ -70,6 +107,8 @@ class GroqClient(BaseLLMClient):
             # Detectar modelo que funcione
             self._working_model = self._detect_working_model(client)
             self._available = self._working_model is not None
+            if self._available:
+                _remember_working_model(self.api_key, self._working_model)
         except Exception:
             self._available = False
         
@@ -150,6 +189,8 @@ class GroqClient(BaseLLMClient):
             
             return content
         except Exception:
+            # Si el modelo cacheado dejó de responder, la próxima vez se vuelve a detectar.
+            _forget_working_model(self.api_key)
             return None
 
 

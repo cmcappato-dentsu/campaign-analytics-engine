@@ -79,26 +79,80 @@ def normalize_column_name(column_name: str) -> str:
     ).decode("ascii")
 
 
-def _build_alias_lookup() -> dict[str, str]:
-    """Construye el lookup de encabezados normalizados a columnas canónicas."""
+def build_alias_lookup() -> dict[str, str]:
+    """Construye el lookup de encabezados normalizados a columnas canónicas.
 
-    return {
-        normalize_column_name(alias): canonical
-        for canonical, aliases in COLUMN_ALIASES.items()
-        for alias in aliases
-    }
+    Falla si dos aliases distintos, normalizados, apuntan a columnas canónicas
+    diferentes: con ``dict`` la última definición pisaría a la anterior sin aviso.
+    """
+
+    lookup: dict[str, str] = {}
+    for canonical, aliases in COLUMN_ALIASES.items():
+        for alias in aliases:
+            key = normalize_column_name(alias)
+            previous = lookup.get(key)
+            if previous is not None and previous != canonical:
+                raise ValueError(
+                    f"Alias ambiguo {alias!r}: corresponde a '{previous}' y a '{canonical}'."
+                )
+            lookup[key] = canonical
+    return lookup
+
+
+def _coalesce_duplicate_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """Une columnas canónicas repetidas tomando el primer valor no vacío.
+
+    Si un reporte trae dos encabezados que mapean al mismo campo (por ejemplo
+    "Clics" y "Clicks"), ``df["clicks"]`` devolvería un DataFrame y el análisis
+    fallaría. Para columnas no canónicas se conserva solo la primera.
+    """
+
+    if not df.columns.duplicated().any():
+        return df
+
+    merged: dict[str, pd.Series] = {}
+    for name in dict.fromkeys(df.columns):
+        block = df.loc[:, df.columns == name]
+        if block.shape[1] > 1 and name in COLUMN_ALIASES:
+            merged[name] = block.bfill(axis=1).iloc[:, 0]
+        else:
+            merged[name] = block.iloc[:, 0]
+    return pd.DataFrame(merged, index=df.index)
 
 
 def rename_columns_to_canonical(df: pd.DataFrame) -> pd.DataFrame:
     """Mapea los encabezados de la fuente al schema canónico."""
 
-    alias_lookup = _build_alias_lookup()
+    alias_lookup = build_alias_lookup()
     rename_map = {
         column: alias_lookup[normalize_column_name(column)]
         for column in df.columns
         if normalize_column_name(column) in alias_lookup
     }
-    return df.copy().rename(columns=rename_map)
+    renamed = df.copy().rename(columns=rename_map)
+    return _coalesce_duplicate_columns(renamed)
+
+
+# Separadores aceptados al desenvolver una fila citada. Algunas exportaciones
+# en configuración regional hispana usan ";" en lugar de ",".
+_ROW_DELIMITERS = (",", ";", "\t")
+
+
+def _split_wrapped_row(text: str) -> list[str] | None:
+    """Parsea el contenido de un campo único; None si no contiene columnas.
+
+    Se queda con el separador que produce más columnas. No alcanza con el
+    primero que aparezca: en "a;b;5,5" la coma (decimal) partiría mal la fila.
+    """
+
+    best: list[str] | None = None
+    for delimiter in _ROW_DELIMITERS:
+        if delimiter not in text:
+            continue
+        parsed = next(csv.reader(io.StringIO(text), delimiter=delimiter), None)
+        if parsed and len(parsed) > 1 and (best is None or len(parsed) > len(best)):
+            best = parsed
+    return best
 
 
 def _unwrap_nested_row(row: list[str]) -> list[str]:
@@ -110,11 +164,11 @@ def _unwrap_nested_row(row: list[str]) -> list[str]:
     """
 
     for _ in range(5):
-        if len(row) != 1 or "," not in row[0]:
+        if len(row) != 1 or not row[0]:
             break
 
-        parsed = next(csv.reader(io.StringIO(row[0])), None)
-        if not parsed or len(parsed) <= 1:
+        parsed = _split_wrapped_row(row[0])
+        if parsed is None:
             break
 
         row = parsed
@@ -139,7 +193,7 @@ def _read_csv_rows(path: Path) -> list[list[str]]:
 def _find_header_index(rows: list[list[str]]) -> int | None:
     """Ubica la primera fila que contiene los encabezados esperados."""
 
-    alias_lookup = _build_alias_lookup()
+    alias_lookup = build_alias_lookup()
     best_index = None
     best_score = 0
 

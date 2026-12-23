@@ -9,9 +9,6 @@ REQUIRED_COLUMNS = [
 ]
 
 
-CANONICAL_COLUMNS = REQUIRED_COLUMNS.copy()
-
-
 # Columnas opcionales
 OPTIONAL_COLUMNS = [
     "campaign_status",
@@ -28,6 +25,12 @@ OPTIONAL_COLUMNS = [
     "top_impression_share",
     "lost_is_rank",
     "lost_is_budget",
+]
+
+
+# Schema canónico completo: obligatorias + opcionales (sin duplicados).
+CANONICAL_COLUMNS = REQUIRED_COLUMNS + [
+    column for column in OPTIONAL_COLUMNS if column not in REQUIRED_COLUMNS
 ]
 
 

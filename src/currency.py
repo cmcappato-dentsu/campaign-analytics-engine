@@ -1,8 +1,10 @@
 """Conversión de importes publicitarios a una moneda de referencia."""
 
+import math
 from dataclasses import dataclass
 from typing import Mapping
 
+import numpy as np
 import pandas as pd
 import requests
 
@@ -47,10 +49,15 @@ def fetch_usd_exchange_rates() -> ExchangeRateSnapshot:
             "La API de cotizaciones devolvió una respuesta no válida."
         )
 
-    rates = {
-        str(currency).upper(): float(rate)
-        for currency, rate in payload.get("rates", {}).items()
-    }
+    rates = {}
+    for currency, rate in payload.get("rates", {}).items():
+        try:
+            value = float(rate)
+        except (TypeError, ValueError):
+            continue
+        # Una cotización nula, negativa o no numérica no sirve para convertir.
+        if math.isfinite(value) and value > 0:
+            rates[str(currency).upper()] = value
     rates[TARGET_CURRENCY] = 1.0
 
     return ExchangeRateSnapshot(
@@ -79,11 +86,14 @@ def add_usd_conversion_columns(
             "Hay filas sin moneda; no es posible convertir todos los importes a USD."
         )
 
-    rates = source_currency.map(snapshot.rates)
-    unsupported = sorted(source_currency[rates.isna()].unique().tolist())
+    rates = source_currency.map(snapshot.rates).astype("float64")
+    # Antes de invertir: sin cotización, NaN, infinita o cero darían un
+    # importe en USD silenciosamente incorrecto (inf o NaN).
+    usable = rates.notna() & np.isfinite(rates) & (rates > 0)
+    unsupported = sorted(source_currency[~usable].unique().tolist())
     if unsupported:
         raise CurrencyConversionError(
-            "No hay cotización disponible a USD para: " + ", ".join(unsupported)
+            "No hay cotización válida a USD para: " + ", ".join(unsupported)
         )
 
     result["exchange_rate_to_usd"] = 1 / rates
