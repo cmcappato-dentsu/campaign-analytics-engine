@@ -2,10 +2,16 @@ import numpy as np
 import pandas as pd
 
 
+# "total:" con o sin espacio antes de los dos puntos, o "total" solo.
+# No se usa un prefijo "total" libre: eso eliminaría campañas reales como
+# "Total Brand".
+SUMMARY_LABEL_PATTERN = r"^total\s*(?::|$)"
+
+
 def remove_summary_rows(df):
     """Elimina las filas de totales que agrega Google Search al final del reporte.
 
-    La etiqueta ("Total: Cuenta", "Total: Búsqueda", "Total: Account", etc.)
+    La etiqueta ("Total: Cuenta", "Total: Búsqueda", "Total: Account", "Total", etc.)
     puede aparecer en la columna de campaña o en la primera columna del
     reporte (por ejemplo, Día), dejando la campaña vacía.
     """
@@ -26,7 +32,7 @@ def remove_summary_rows(df):
             .astype("string")
             .str.strip()
             .str.lower()
-            .str.startswith("total:", na=False)
+            .str.match(SUMMARY_LABEL_PATTERN, na=False)
         )
 
     return df[~is_summary]

@@ -46,8 +46,16 @@ def calculate_impact_score(
     """
     Calcula score de impacto relativo de la campaña.
     Roadmap: "impacto relativo de la campaña (peso sobre inversión o resultados totales de la cuenta)"
+
+    Si ``metric`` no existe en ``df_campaign`` el impacto es 0. No se recurre a
+    una columna alternativa como ``spend`` (moneda de origen): sumar importes
+    de distintas monedas daría un peso incorrecto.
     """
-    if df_campaign.empty or campaign not in df_campaign["campaign"].values:
+    if (
+        df_campaign.empty
+        or metric not in df_campaign.columns
+        or campaign not in df_campaign["campaign"].values
+    ):
         return 0.0
 
     row = df_campaign[df_campaign["campaign"] == campaign].iloc[0]

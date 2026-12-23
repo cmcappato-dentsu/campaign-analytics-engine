@@ -26,7 +26,7 @@ from src.presentation import (
     format_percentage,
     to_display_frame,
 )
-from src.elegibility import evaluate_eligibility, get_eligible_campaigns, get_eligibility_summary
+from src.eligibility import evaluate_eligibility, get_eligible_campaigns, get_eligibility_summary
 from src.diagnostics import run_diagnostics, calculate_benchmark, build_persistence_tracker
 from src.outliers import run_outlier_detection
 from src.pareto import analyze_pareto_concentration
@@ -710,7 +710,10 @@ with tab_insights:
         if not remaining:
             return
 
-        state_key = f"ineff_rest::{uploaded_file.name}"
+        # Clave por carga, no por nombre: dos archivos distintos con el mismo
+        # nombre no deben compartir el estado de expandido.
+        upload_key = getattr(uploaded_file, "file_id", None) or uploaded_file.name
+        state_key = f"ineff_rest::{upload_key}"
         expanded = st.session_state.get(state_key, False)
         label = (
             "Ocultar campañas restantes"
@@ -738,6 +741,15 @@ with tab_insights:
     st.caption(
         "Cada bloque responde una pregunta clave y te marca de un vistazo si hay que actuar."
     )
+    # Aclara contra qué se compara el semáforo: los objetivos cargados
+    # reemplazan al histórico cuando hay alguno activo.
+    if active_targets:
+        benchmark_note = "objetivos cargados (reemplazan al histórico)"
+    elif df_benchmark is not None:
+        benchmark_note = "promedio móvil histórico de cada campaña"
+    else:
+        benchmark_note = "sin histórico suficiente (hacen falta al menos 2 días)"
+    st.caption(f"Referencia de comparación: {benchmark_note}.")
 
     # Resumen de elegibilidad (primero, contexto de qué campañas entran al análisis)
     elig_summary = get_eligibility_summary(eligibility_df)
