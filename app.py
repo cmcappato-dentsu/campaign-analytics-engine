@@ -299,7 +299,8 @@ st.html("""
     h1 { font-size: 2.5rem !important; font-weight: 750 !important; letter-spacing: -0.025em; line-height: 1.1 !important; }
     h2 { font-size: 1.6rem !important; font-weight: 700 !important; letter-spacing: -0.015em; margin-top: 1rem !important; }
     h3 { font-size: 18px !important; font-weight: 700 !important; letter-spacing: -0.01em; margin-top: 1rem !important; margin-bottom: 0.4rem !important; }
-    /* Texto de cuerpo: 12px */
+    /* Texto de cuerpo: 12px. El código inline (.csv, .xlsx) toma el mismo tamaño */
+    [data-testid="stMarkdownContainer"] code { font-size: 12px; }
     [data-testid="stMarkdownContainer"],
     [data-testid="stWidgetLabel"] p,
     [data-testid="stSelectbox"] div[data-baseweb="select"] { font-size: 12px; }
@@ -345,7 +346,7 @@ st.html("""
     [data-testid="stSidebar"] [data-testid="stFileChip"] div,
     [data-testid="stSidebar"] button p,
     [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] { font-size: 12px; }
-    [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { font-size: 16px; }
+    [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { font-size: 14px; }
 
     /* Alertas: un solo borde de la paleta, sin acentos de color */
     [data-testid="stAlertContainer"] {
