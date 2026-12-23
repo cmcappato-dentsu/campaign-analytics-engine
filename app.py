@@ -379,6 +379,16 @@ st.html("""
     .miau-table th { font-weight: 700; text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid #B4B9C3; white-space: nowrap; }
     .miau-table td { font-weight: 400; padding: 0.45rem 0.7rem; border-bottom: 1px solid #B4B9C3; white-space: nowrap; }
     .miau-table tr:last-child td { border-bottom: none; }
+    /* Tablas markdown de las respuestas de Insights: mismo estilo que las paginadas */
+    [data-testid="stMarkdownContainer"] table {
+        width: 100%; border-collapse: collapse;
+        font-size: 12px; color: #000000; background: #E6E6E6;
+        border: 1px solid #B4B9C3; border-radius: 10px;
+    }
+    [data-testid="stMarkdownContainer"] th { font-weight: 700; text-align: left; white-space: nowrap; padding: 0.5rem 0.7rem; border-bottom: 1px solid #B4B9C3; }
+    [data-testid="stMarkdownContainer"] td { font-weight: 400; white-space: nowrap; padding: 0.45rem 0.7rem; border-bottom: 1px solid #B4B9C3; }
+    [data-testid="stMarkdownContainer"] td strong { font-weight: 400; }
+    [data-testid="stMarkdownContainer"] tr:last-child td { border-bottom: none; }
     </style>
 """)
 with st.sidebar:
