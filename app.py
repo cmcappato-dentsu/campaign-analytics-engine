@@ -341,6 +341,11 @@ st.html("""
     [data-testid="stFileUploader"] section:hover { border-color: #323232; }
     /* Archivo cargado: el ícono de tipo tenía fondo negro y, con texto negro, quedaba invisible */
     [data-testid="stFileChip"] > div:first-child { background: #E6E6E6; color: #000000; }
+    /* Barra lateral: mismos tamaños que el resto de la app (cuerpo 12px, captions 16px) */
+    [data-testid="stSidebar"] [data-testid="stFileChip"] div,
+    [data-testid="stSidebar"] button p,
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] { font-size: 12px; }
+    [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { font-size: 16px; }
 
     /* Alertas: un solo borde de la paleta, sin acentos de color */
     [data-testid="stAlertContainer"] {
